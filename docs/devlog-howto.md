@@ -20,13 +20,13 @@ draft: true               # true or yes hides the post
 ---
 ```
 
-Only `projects` is a list (`[a, b]` or `- a` lines). Everything else is plain text. A missing title or month, or a month that differs from the file name, stops the generator with an error. A `#` comment after a value is ignored.
+Only `projects` is a list (`[a, b]` or `- a` lines). Everything else is plain text. A missing title or month, a month that differs from the file name, or a title, summary or project that still holds the template placeholders (`[fill in`, `Project one`) is an error: that post is left out and the generator exits with an error after it has rebuilt everything else (so the start pages never go stale). A `cover` file that does not exist only gives a warning. A `#` comment after a value is ignored.
 
 ## Supported markdown
 
-- `##` headings (a `#` heading also becomes h2), paragraphs, `---` rule.
-- `-` and `1.` lists, one level or more nested by indenting two or more spaces.
-- `**bold**`, `*italic*`, `` `code` ``, `[text](url)`, `![alt](assets/devlog/img/pic.jpg)`.
+- `##` headings (a `#` heading also becomes h2; `###` and deeper become h3, and a level is never skipped), paragraphs, `---` rule. A heading inside a quote becomes bold text.
+- `-` and `1.` lists, one level or more nested by indenting two or more spaces. Blank lines between items keep it one list.
+- `**bold**` (may contain `*italic*`), `*italic*`, `` `code` ``, `[text](url)`, `![alt](assets/devlog/img/pic.jpg)`. Links and images can have a hover title: `[text](url "Title")`.
 - Fenced code blocks with three backticks (optionally a language). Nothing inside is formatted.
 - `> quote`.
 - Simple tables: a header row, a `|---|---|` row, then rows. Use `:--` or `--:` for alignment.
@@ -43,11 +43,12 @@ Put images and clips in `assets/devlog/img/` and always write an alt text.
 - A reading time ("4 min read") on the card and in the post header.
 - The cover as a wide image under the header and a thumbnail on the card.
 - Project chips that link to the Work section.
-- A table of contents when a post has 4 or more `##` headings.
+- A table of contents when a post has 4 or more `##` headings. On screens 1400px and wider it sits sticky in the left margin and marks the section you are reading; below that it is a box above the text.
 - Year headings in the list once there are more than 6 posts.
-- A "Copy link" button (needs JavaScript, hidden otherwise), a month label and a reading progress line in the top bar (also JavaScript only; both stay still with reduced motion).
+- A "Copy link" button (needs JavaScript, hidden otherwise; it announces "Link copied" to screen readers), a month label and a reading progress line in the top bar (also JavaScript only; both stay still with reduced motion).
 - Canonical link, Open Graph and Twitter card tags. The share image is the cover, or the site preview picture.
-- Previous and next month links at the bottom.
+- "Older post" and "Newer post" links at the bottom.
+- Wide screens: the text column grows a little at 1900px and up, and images, code blocks and tables may reach into the right margin there.
 
 Each post opens as its own full-screen reading page (`assets/devlog/posts/YYYY-MM.html`), a plain link that works without JavaScript. Newest post is listed first.
 

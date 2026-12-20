@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { loadPosts, mdToHtml, renderMarkdown, listHtml, pageHtml, parseFrontmatter, monthLabel, readingTime, firstParagraph } from '../site/gen-devlog.mjs';
+import { loadPosts, mdToHtml, renderMarkdown, listHtml, pageHtml, parseFrontmatter, monthLabel, readingTime, firstParagraph, safeUrl } from '../site/gen-devlog.mjs';
 import { applyParts } from '../site/gen-pages.mjs';
 import { createPost, nextMonth } from '../site/new-devlog.mjs';
 
@@ -137,7 +137,7 @@ assert.ok(page.includes('<h1 class="display">December &lt;b&gt;</h1>') && page.i
 assert.ok(!page.includes('<dialog') && !/<script[^>]+src=/.test(page), 'inget dialog-element och inga externa skript');
 // Skip-länken måste ha hela sökvägen eftersom <base> pekar på repots rot.
 assert.ok(page.includes('<a class="skip-link" href="assets/devlog/posts/2026-12.html#postBody">'), 'skip-länk med full sökväg');
-assert.ok(page.includes('id="postBody" class="devlog-body" tabindex="-1"'), 'mål för skip-länken kan få fokus');
+assert.ok(page.includes('id="postBody" class="devlog-body" tabindex="-1">'), 'mål för skip-länken kan få fokus');
 assert.ok(!/href="#/.test(page), 'inga bara #-länkar på sidan');
 assert.ok(page.includes('<link rel="canonical" href="https://filip.renemark.se/assets/devlog/posts/2026-12.html">'));
 for (const tag of ['og:type" content="article"', 'og:title" content="December &lt;b&gt;"', 'og:description" content="Newest &amp; best"', 'name="twitter:card"']) assert.ok(page.includes(tag), tag);
@@ -145,8 +145,8 @@ assert.ok(page.includes('class="devlog-copy" hidden'), 'kopiera-länk-knappen ä
 assert.ok(page.includes('href="site/index.html#work">C</a>'), 'projektchips länkar till Work på sidan');
 // Innehållsförteckning bara vid 4+ h2.
 const toc = (n) => pageHtml({ ...posts[0], body: Array.from({ length: n }, (_, i) => `## Part ${i + 1}\n\ntext`).join('\n\n') });
-assert.ok(!toc(3).includes('devlog-toc'), 'ingen TOC med 3 h2');
-assert.ok(toc(4).includes('devlog-toc') && toc(4).includes('href="assets/devlog/posts/2026-12.html#part-3"') && toc(4).includes('id="part-3"'), 'TOC med 4 h2');
+assert.ok(!toc(3).includes('<nav class="devlog-toc"'), 'ingen TOC med 3 h2');
+assert.ok(toc(4).includes('<nav class="devlog-toc"') && toc(4).includes('href="assets/devlog/posts/2026-12.html#part-3"') && toc(4).includes('id="part-3"'), 'TOC med 4 h2');
 // Dubbla rubriker får unika id.
 assert.deepEqual(renderMarkdown('## Same\n\n## Same').headings.map(h => h.id), ['same', 'same-2']);
 // Attribut escapas (citattecken i titel, alt, projektnamn).
@@ -185,6 +185,65 @@ assert.equal(loadPosts(d3).drafts[0], '2027-01', 'nytt inlägg är ett dolt utka
 const tplMeta = parseFrontmatter(fs.readFileSync(new URL('../assets/devlog/_template.md', import.meta.url), 'utf8'));
 assert.equal(tplMeta.meta.draft, true);
 assert.ok(!mdToHtml(tplMeta.body).includes('&lt;!--'), 'mallens kommentarer visas inte');
+
+
+// ---------- Runda 2 ----------
+// safeUrl: styrtecken, nollbredd och blanksteg i schemat räknas bort före kontrollen.
+assert.equal(safeUrl('java\tscript:alert(1)'), false, 'tabb i schemat');
+assert.equal(safeUrl('java\u0000script:alert(1)'), false, 'NUL i schemat');
+assert.equal(safeUrl('\u200bjavascript:alert(1)'), false, 'nollbredd före schemat');
+assert.equal(safeUrl('jav\u200ba\u00adscript:x'.replace('\u00ad', '')), false, 'nollbredd i schemat');
+assert.equal(safeUrl('\u0085/\u200b/evil.com'), false, '// med dolda tecken');
+assert.equal(safeUrl(' \u200b\ufeff '), false, 'bara dolda tecken är tomt');
+assert.equal(safeUrl('assets/a.jpg'), true);
+assert.equal(safeUrl('https://example.com/x'), true);
+// Titel efter URL:en.
+const titled = mdToHtml('[w](https://example.com "Hello there") ![p](assets/a.jpg "A tip")');
+assert.ok(titled.includes('<a href="https://example.com" title="Hello there" target="_blank"'), 'länk med titel');
+assert.ok(titled.includes('<img src="assets/a.jpg" alt="p" title="A tip"'), 'bild med titel');
+assert.ok(mdToHtml('![A cat](assets/a.jpg "Tip")').includes('<figure><img src="assets/a.jpg" alt="A cat" title="Tip" loading="lazy"><figcaption>A cat</figcaption></figure>'), 'bild med titel är fortfarande figur');
+// Fet med kursiv inuti.
+assert.ok(mdToHtml('**bold *it* x**').includes('<strong>bold <em>it</em> x</strong>'), 'kursiv inuti fet');
+assert.equal(mdToHtml('**a** and **b**'), '<p><strong>a</strong> and <strong>b</strong></p>', 'två feta i rad');
+// Glesa listor förblir en lista.
+assert.equal(mdToHtml('- a\n\n- b\n\n- c'), '<ul><li>a</li><li>b</li><li>c</li></ul>', 'gles lista');
+assert.equal(mdToHtml('- a\n\ntext\n\n- b').match(/<ul>/g).length, 2, 'stycke mellan listor delar dem');
+// Rubriknivåer.
+assert.ok(mdToHtml('## A\n\n#### B').includes('<h3 id="b">B</h3>'), '#### blir h3');
+assert.ok(!/<h4/.test(mdToHtml('## A\n\n##### B\n\n###### C')), 'ingen h4 i brödtexten');
+assert.ok(mdToHtml('### Start').startsWith('<h2'), 'första rubriken hoppar inte över nivå');
+assert.ok(mdToHtml('> ## Inside\n> text').includes('<blockquote><p><strong>Inside</strong></p>'), 'rubrik i citat blir fet');
+assert.ok(!/<h\d/.test(mdToHtml('> ## Inside')), 'ingen rubrik i citat');
+assert.deepEqual(renderMarkdown('> ## Q\n\n## Real').headings.map(h => h.id), ['real'], 'citatets rubrik hamnar inte i TOC');
+// Platshållare och saknad cover.
+const d4 = newDir();
+const root4 = newDir();
+fs.mkdirSync(path.join(root4, 'assets/devlog/img'), { recursive: true });
+fs.writeFileSync(path.join(root4, 'assets/devlog/img/ok.jpg'), 'x');
+put('2026-01.md', '---\ntitle: January [fill in]\nmonth: 2026-01\n---\nx', d4);
+put('2026-02.md', '---\ntitle: Feb\nmonth: 2026-02\nsummary: [fill in one sentence]\n---\nx', d4);
+put('2026-03.md', '---\ntitle: Mar\nmonth: 2026-03\nprojects: [Project one, Real]\n---\nx', d4);
+put('2026-04.md', '---\ntitle: "[fill in]"\nmonth: 2026-04\ndraft: true\n---\nx', d4);
+put('2026-05.md', '---\ntitle: May\nmonth: 2026-05\ncover: assets/devlog/img/missing.jpg\ncoverAlt: a\n---\nx', d4);
+put('2026-06.md', '---\ntitle: Jun\nmonth: 2026-06\ncover: assets/devlog/img/ok.jpg\ncoverAlt: a\n---\nx', d4);
+const r4 = loadPosts(d4, root4);
+assert.deepEqual(r4.posts.map(p => p.slug).sort(), ['2026-05', '2026-06'], 'platshållare publiceras inte, utkast med platshållare är ok');
+assert.equal(r4.problems.length, 3, 'title, summary och projects med platshållare');
+assert.ok(r4.problems.some(p => /2026-01\.md.*title/.test(p)) && r4.problems.some(p => /2026-02\.md.*summary/.test(p)) && r4.problems.some(p => /2026-03\.md.*projects/.test(p)));
+assert.ok(r4.warnings.some(w => /2026-05\.md.*finns inte/.test(w)), 'saknad cover-fil varnar');
+assert.ok(!r4.warnings.some(w => /2026-06\.md/.test(w)), 'befintlig cover varnar inte');
+// Pager, kopiera-länk, TOC i rutnätet.
+const pg = pageHtml(posts[1], undefined, posts[0]);
+assert.ok(pg.includes('>Newer post<') && !/Next month|Previous month/.test(pg));
+assert.ok(page.includes('>Older post<'));
+assert.ok(page.includes('class="visually-hidden devlog-copy-status" role="status"'), 'statusyta för kopiera-länk');
+assert.ok(/clipboard\.writeText[\s\S]*\.catch\(/.test(page) && page.includes("'Link copied'"), 'kopiera-länk har catch och meddelande');
+assert.ok(page.includes('IntersectionObserver') && page.includes('aria-current'), 'TOC markerar nuvarande avsnitt');
+const t4 = toc(4);
+const bodyAt = t4.indexOf('id="postBody"'), navAt = t4.indexOf('<nav class="devlog-toc"'), endAt = t4.indexOf('</nav>', navAt);
+assert.ok(t4.includes('class="devlog-body has-toc"') && bodyAt >= 0 && navAt > bodyAt && t4.indexOf('<h2', bodyAt) > endAt, 'TOC är första barnet i rutnätet');
+assert.equal(t4.match(/class="devlog-toc"/g).length, 1, 'bara en TOC i koden');
+assert.ok(!toc(3).includes('has-toc') && toc(3).includes('class="devlog-body"'), 'ingen has-toc utan TOC');
 
 assert.equal(monthLabel('2026-12'), 'December 2026');
 console.log('devlog: alla tester gick bra');

@@ -303,7 +303,8 @@ html { scroll-behavior: smooth; scroll-padding-top: 76px; -webkit-text-size-adju
 
 /* Inläggssidan. En gemensam kolumnbredd (--col) för rubrik, text, bilder, stapel och sidfot, så att vänsterkanten är densamma överallt. */
 body.devlog-page { margin: 0; --col: min(100%, 92rem); --measure: 100ch; }
-@media (min-width: 1900px) { body.devlog-page { --col: min(100%, 100rem); } }
+@media (min-width: 1900px) { body.devlog-page { --col: min(100%, 100rem); --measure: 110ch; } }
+@media (min-width: 2200px) { body.devlog-page { --col: min(100%, 110rem); } }
 .devlog-bar { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--bg-deep) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); padding-top: env(safe-area-inset-top); }
 /* Stapeln ligger utanför .devlog-post (som har 20px sidpadding), därför +40px så att texten i den hamnar på samma kant som sidans text. */
 .devlog-bar-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; max-width: calc(var(--col) + 40px); margin-inline: auto; padding: 0 max(20px, env(safe-area-inset-right)) 0 max(20px, env(safe-area-inset-left)); }
@@ -314,7 +315,7 @@ body.devlog-page { margin: 0; --col: min(100%, 92rem); --measure: 100ch; }
 .devlog-progress { height: 3px; background: transparent; }
 .devlog-progress span { display: block; height: 100%; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform .1s linear; }
 .devlog-post { padding: clamp(32px, 6vw, 72px) max(20px, env(safe-area-inset-right)) 72px max(20px, env(safe-area-inset-left)); }
-.devlog-head { max-width: var(--col); margin: 0 auto clamp(32px, 5vw, 64px); }
+.devlog-head { max-width: var(--col); margin: 0 auto clamp(32px, 5vw, 64px); overflow-x: clip; }
 .devlog-head h1 { font-family: var(--display); font-weight: 400; font-size: clamp(30px, 5vw, 56px); line-height: 1.12; text-transform: uppercase; text-wrap: balance; overflow-wrap: anywhere; margin-bottom: 20px; }
 .devlog-head .eyebrow { flex-wrap: wrap; row-gap: 6px; }
 .devlog-read-time { color: var(--text-dim); letter-spacing: .08em; }
@@ -331,16 +332,30 @@ body.devlog-page { margin: 0; --col: min(100%, 92rem); --measure: 100ch; }
 .devlog-copy[hidden] { display: none; }
 .devlog-cover { max-width: var(--col); margin: 0 auto clamp(32px, 5vw, 56px); }
 .devlog-cover img { display: block; width: 100%; max-height: 70vh; object-fit: cover; border-radius: 14px; background: var(--frame); }
-.devlog-cover figcaption, .devlog-body figcaption { color: var(--text-dim); font-size: 15px; line-height: 1.5; margin-top: 8px; max-width: var(--measure); }
-.devlog-toc { max-width: var(--col); margin: 0 auto clamp(28px, 4vw, 48px); padding: 18px 22px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.devlog-cover figcaption, .devlog-body figcaption { color: var(--text-dim); font-size: clamp(15px, .9rem + .1vw, 17px); line-height: 1.5; margin-top: 8px; max-width: var(--measure); }
+.devlog-body > .devlog-toc { margin: 0 0 clamp(28px, 4vw, 48px); padding: 18px 22px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
 .devlog-toc-title { font: 700 13px/1 var(--body); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin: 0 0 10px; }
 .devlog-toc ol { list-style: decimal; padding-left: 1.4em; columns: 2 18rem; column-gap: 32px; }
 .devlog-toc li { padding: 2px 0; }
 .devlog-toc a { color: var(--text); text-underline-offset: 3px; }
 .devlog-toc a:hover { color: var(--accent); }
+.devlog-toc a[aria-current] { color: var(--accent); font-weight: 700; }
 
-.devlog-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, var(--col)) minmax(0, 1fr); font-size: clamp(18px, 1.05rem + .4vw, 22px); line-height: 1.75; overflow-wrap: break-word; }
-@media (min-width: 1900px) { .devlog-body { font-size: 25px; } }
+.devlog-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, var(--col)) minmax(0, 1fr); max-width: var(--col); margin-inline: auto; overflow-x: clip; font-size: clamp(18px, 1.05rem + .4vw, 22px); line-height: 1.75; overflow-wrap: break-word; }
+@media (min-width: 1900px) { .devlog-body { font-size: 25px; } .devlog-cover img { max-height: 60vh; } }
+@media (min-width: 2200px) { .devlog-body { font-size: 28px; } }
+/* Bred skärm: texten får sin egen kolumn (--measure) i mitten. Innehållsförteckningen (första barnet i rutnätet)
+   står klistrad i vänstermarginalen. Inlägg utan innehållsförteckning får lika breda marginaler, så texten är centrerad.
+   Under 1400px ligger innehållsförteckningen som vanligt ovanför texten. overflow-x: clip (inte hidden) bryter inte sticky. */
+@media (min-width: 1400px) {
+  .devlog-body { grid-template-columns: minmax(0, 1fr) minmax(0, var(--measure)) minmax(0, 1fr); }
+  .devlog-body.has-toc { grid-template-columns: minmax(14rem, 1fr) minmax(0, var(--measure)) minmax(0, 1fr); }
+  .devlog-body > .devlog-toc { position: sticky; top: 88px; grid-column: 1; grid-row: 1 / span 999; justify-self: end; align-self: start; max-width: 15rem; margin: 0 28px 0 0; padding: 14px 16px; max-height: calc(100vh - 112px); overflow-y: auto; font-size: 16px; line-height: 1.4; }
+  .devlog-toc ol { columns: auto; padding-left: 1.2em; }
+}
+@media (min-width: 1900px) {
+  .devlog-body > :is(figure, pre, .devlog-table) { grid-column: 2 / 4; }
+}
 .devlog-body:focus { outline: none; }
 .devlog-body > * { grid-column: 2; margin: 0 0 1.3em; min-width: 0; }
 /* Löpande text får inte bli för bred att läsa: samma vänsterkant, men högst --measure. Bilder, kod och tabeller använder hela kolumnen. */

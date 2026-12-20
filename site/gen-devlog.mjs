@@ -91,31 +91,34 @@ export function parseFrontmatter(src) {
 
 // En URL är ok om den är relativ, ett ankare, http(s) eller mailto. Aldrig javascript:, data:, //värd eller \\värd.
 export function safeUrl(u) {
-  const t = String(u).trim();
+  // Styrtecken (C0/C1), nollbredd och blanksteg tas bort först: webbläsare ignorerar dem i schemat ("java\tscript:").
+  const t = String(u).replace(/[\u0000-\u0020\u007f-\u009f\u200b-\u200f\ufeff]/g, '');
   if (!t || /^[/\\]{2}/.test(t) || /^[/\\][/\\]/.test(t)) return false;
   if (/^[a-z][a-z0-9+.-]*:/i.test(t)) return /^(https?:|mailto:)/i.test(t);
   return true;
 }
 // En nivå parenteser tillåts i URL:en, t.ex. Foo_(bar).png
-const URL_RE = '((?:[^()\\s]|\\([^()\\s]*\\))+)';
+// Valfri titel efter URL:en: [text](url "titel"). Texten är redan escapad, så citattecknen är &quot;.
+const URL_RE = '((?:[^()\\s]|\\([^()\\s]*\\))+)(?:\\s+&quot;((?:(?!&quot;).)*)&quot;)?';
 const VIDEO_RE = /\.(mp4|webm)(?:[?#].*)?$/i;
 
-const mediaHtml = (alt, url) => VIDEO_RE.test(url)
-  ? `<video controls muted playsinline preload="metadata" src="${url}" aria-label="${alt}"></video>`
-  : `<img src="${url}" alt="${alt}" loading="lazy">`;
+const titleAttr = (t) => (t ? ` title="${t}"` : '');
+const mediaHtml = (alt, url, title) => VIDEO_RE.test(url)
+  ? `<video controls muted playsinline preload="metadata" src="${url}" aria-label="${alt}"${titleAttr(title)}></video>`
+  : `<img src="${url}" alt="${alt}"${titleAttr(title)} loading="lazy">`;
 
 // anchorBase: sidans egen sökväg, så att "#ankare" i texten inte pekar på <base> (repots rot).
 export function inline(raw, opts = {}) {
   const codes = [];
   let s = esc(raw).replace(/`([^`]+)`/g, (_, c) => { codes.push(c); return `\u0000${codes.length - 1}\u0000`; });
-  s = s.replace(new RegExp(`!\\[([^\\]]*)\\]\\(${URL_RE}\\)`, 'g'), (all, alt, url) => safeUrl(url) ? mediaHtml(alt, url) : all);
-  s = s.replace(new RegExp(`\\[([^\\]]+)\\]\\(${URL_RE}\\)`, 'g'), (all, t, url) => {
+  s = s.replace(new RegExp(`!\\[([^\\]]*)\\]\\(${URL_RE}\\)`, 'g'), (all, alt, url, title) => safeUrl(url) ? mediaHtml(alt, url, title) : all);
+  s = s.replace(new RegExp(`\\[([^\\]]+)\\]\\(${URL_RE}\\)`, 'g'), (all, t, url, title) => {
     if (!safeUrl(url)) return all;
     const ext = /^https?:/i.test(url);
     const href = url.startsWith('#') && opts.anchorBase ? opts.anchorBase + url : url;
-    return `<a href="${href}"${ext ? ' target="_blank" rel="noopener"' : ''}>${t}${ext ? '<span class="visually-hidden"> (opens in a new tab)</span>' : ''}</a>`;
+    return `<a href="${href}"${titleAttr(title)}${ext ? ' target="_blank" rel="noopener"' : ''}>${t}${ext ? '<span class="visually-hidden"> (opens in a new tab)</span>' : ''}</a>`;
   });
-  s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/(^|[^*\w])\*([^*\s][^*]*)\*(?!\*)/g, '$1<em>$2</em>');
+  s = s.replace(/\*\*((?:[^*]|\*(?!\*))+)\*\*/g, '<strong>$1</strong>').replace(/(^|[^*\w])\*([^*\s][^*]*)\*(?!\*)/g, '$1<em>$2</em>');
   return s.replace(/\u0000(\d+)\u0000/g, (_, i) => `<code>${codes[i]}</code>`);
 }
 
@@ -123,7 +126,7 @@ export function inline(raw, opts = {}) {
 function headingId(text, used) {
   const base = text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '') || 'section';
   let id = base, n = 2;
-  while (used.has(id) || id === 'postBody') id = `${base}-${n++}`;
+  while (used.has(id)) id = `${base}-${n++}`;
   used.add(id);
   return id;
 }
@@ -156,6 +159,7 @@ export function renderMarkdown(md, opts = {}) {
   const track = opts.headings !== false;
   const headings = [], used = new Set();
   const out = [];
+  let prevLevel = 1; // sidans egen rubrik är h1
   let para = [], list = null;
   const flushPara = () => {
     if (!para.length) return;
@@ -191,14 +195,24 @@ export function renderMarkdown(md, opts = {}) {
     const open = line.indexOf('<!--');
     if (open >= 0) { inComment = true; line = line.slice(0, open); }
 
-    if (!line.trim()) { flush(); continue; }
+    if (!line.trim()) {
+      flushPara();
+      // En tom rad mellan två punkter hör fortfarande till samma lista.
+      let j = i + 1;
+      while (j < lines.length && !lines[j].trim()) j++;
+      if (!(list && j < lines.length && /^\s*(?:[-*+]|\d+[.)])\s+/.test(lines[j]))) flushList();
+      continue;
+    }
     if (/^(-{3,}|\*{3,}|_{3,})\s*$/.test(line.trim())) { flush(); out.push('<hr>'); continue; }
     if ((m = /^(#{1,6})\s+(.*?)(?:\s+#+)?\s*$/.exec(line))) { // bara ett avslutande " ##" tas bort, så "C#" i slutet överlever
       flush();
-      const n = Math.max(2, m[1].length); // sidans egen rubrik är h1, så brödtexten börjar på h2
-      const id = track ? headingId(plain(m[2]), used) : '';
-      if (track) headings.push({ level: n, text: plain(m[2]), id });
-      out.push(`<h${n}${id ? ` id="${id}"` : ''}>${inline(m[2], opts)}</h${n}>`);
+      // Brödtexten börjar på h2, går bara till h3 (#### blir h3) och hoppar aldrig över en nivå.
+      const n = Math.min(Math.max(2, Math.min(3, m[1].length)), prevLevel + 1);
+      prevLevel = n;
+      if (!track) { out.push(`<p><strong>${inline(m[2], opts)}</strong></p>`); continue; } // rubrik i citat blir fet text
+      const id = headingId(plain(m[2]), used);
+      headings.push({ level: n, text: plain(m[2]), id });
+      out.push(`<h${n} id="${id}">${inline(m[2], opts)}</h${n}>`);
     } else if (/^\s*>/.test(line)) {
       flush();
       const quote = [];
@@ -252,7 +266,7 @@ export function firstParagraph(body) {
 
 // ---------- Inlägg ----------
 // Läser alla md-filer i mappen och ger { posts (nyast först, utan utkast), problems (fel), warnings, drafts (dolda) }.
-export function loadPosts(dir) {
+export function loadPosts(dir, root = path.resolve(dir, '..', '..')) {
   const posts = [], problems = [], warnings = [], drafts = [];
   for (const file of fs.readdirSync(dir).filter(f => f.endsWith('.md') && !f.startsWith('_'))) {
     const slug = file.replace(/\.md$/, '');
@@ -263,10 +277,15 @@ export function loadPosts(dir) {
     if (!month) { problems.push(`${file}: month saknas`); continue; }
     if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) { problems.push(`${file}: month ska vara ÅÅÅÅ-MM`); continue; }
     if (month !== slug) { problems.push(`${file}: month (${month}) måste vara samma som filnamnet (${slug})`); continue; }
+    // Platshållare från mallen får inte publiceras.
+    const left = [['title', meta.title], ['summary', meta.summary || ''], ['projects', (Array.isArray(meta.projects) ? meta.projects : []).join(' ')]]
+      .filter(([, v]) => /\[fill in|Project one/i.test(v)).map(([k]) => k);
+    if (left.length) { problems.push(`${file}: ${left.join(', ')} har fortfarande mallens platshållare ("[fill in" / "Project one"); fyll i eller sätt draft: true`); continue; }
     let cover = meta.cover || '';
     if (cover && (!safeUrl(cover) || !/\.(jpe?g|png|webp|avif|gif|svg)(?:[?#].*)?$/i.test(cover))) {
       warnings.push(`${file}: cover ignoreras (ska vara en bildfil, inte "${cover}")`); cover = '';
     }
+    if (cover && !/^(https?:|\/)/i.test(cover) && !fs.existsSync(path.join(root, cover.split(/[?#]/)[0]))) warnings.push(`${file}: cover-filen finns inte (${cover})`);
     if (cover && !meta.coverAlt) warnings.push(`${file}: cover saknar coverAlt (alt-text)`);
     posts.push({
       slug, month, title: meta.title, summary: meta.summary || '',
@@ -322,12 +341,36 @@ const PAGE_SCRIPT = `(function () {
   window.addEventListener('resize', update);
   update();
   var btn = document.querySelector('.devlog-copy');
+  var status = document.querySelector('.devlog-copy-status');
+  // Innehållsförteckningen: det avsnitt som är i bild får aria-current. Ingen rörelse, bara en markering.
+  var tocLinks = document.querySelectorAll('.devlog-toc a');
+  if (tocLinks.length && 'IntersectionObserver' in window) {
+    var heads = [], seen = {};
+    Array.prototype.forEach.call(tocLinks, function (a) {
+      var h = document.getElementById(a.getAttribute('href').split('#')[1]);
+      if (h) heads.push({ el: h, link: a });
+    });
+    var mark = function () {
+      var cur = null;
+      heads.forEach(function (h) { if (!cur && seen[h.el.id]) cur = h; });
+      if (!cur) return;
+      heads.forEach(function (h) { if (h === cur) h.link.setAttribute('aria-current', 'location'); else h.link.removeAttribute('aria-current'); });
+    };
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { seen[e.target.id] = e.isIntersecting; });
+      mark();
+    }, { rootMargin: '-80px 0px -60% 0px' });
+    heads.forEach(function (h) { io.observe(h.el); });
+  }
   if (btn && navigator.clipboard) {
     btn.hidden = false;
     btn.addEventListener('click', function () {
       navigator.clipboard.writeText(location.href.split('#')[0]).then(function () {
         btn.textContent = 'Link copied';
-        setTimeout(function () { btn.textContent = 'Copy link'; }, 2000);
+        if (status) status.textContent = 'Link copied';
+        setTimeout(function () { btn.textContent = 'Copy link'; if (status) status.textContent = ''; }, 2000);
+      }).catch(function () {
+        if (status) status.textContent = 'Could not copy the link';
       });
     });
   }
@@ -351,8 +394,8 @@ export function pageHtml(p, older, newer, cssV = '') {
   const nb = (q, cls, label) => q ? `<a class="devlog-nav-${cls}" href="assets/devlog/posts/${esc(q.slug)}.html" rel="${cls === 'prev' ? 'prev' : 'next'}"><span class="devlog-nav-label">${label}</span><span class="devlog-nav-month">${esc(monthLabel(q.month))}</span><span class="devlog-nav-title">${esc(q.title)}</span></a>` : '';
   const pager = (older || newer) ? `
     <nav class="devlog-pager" aria-label="Other devlog posts">
-      ${nb(older, 'prev', 'Previous month')}
-      ${nb(newer, 'next', 'Next month')}
+      ${nb(older, 'prev', 'Older post')}
+      ${nb(newer, 'next', 'Newer post')}
     </nav>` : '';
   const desc = p.blurb ?? p.summary ?? '';
   const url = `${SITE}/${self}`;
@@ -396,9 +439,9 @@ export function pageHtml(p, older, newer, cssV = '') {
         <p class="eyebrow"><time datetime="${esc(p.month)}">${esc(monthLabel(p.month))}</time><span class="devlog-read-time">${esc(p.minutes)}</span></p>
         <h1 class="display">${esc(p.title)}</h1>
         ${p.summary ? `<p class="devlog-lede">${esc(p.summary)}</p>\n        ` : ''}${tags}
-        <button type="button" class="devlog-copy" hidden>Copy link</button>
-      </header>${cover}${tocHtml}
-      <div id="postBody" class="devlog-body" tabindex="-1">
+        <button type="button" class="devlog-copy" hidden>Copy link</button><span class="visually-hidden devlog-copy-status" role="status"></span>
+      </header>${cover}
+      <div id="postBody" class="devlog-body${tocHtml ? ' has-toc' : ''}" tabindex="-1">${tocHtml}
 ${bodyHtml}
       </div>
     </article>${pager}
@@ -434,7 +477,8 @@ async function main() {
   fs.writeFileSync('site/parts/devlog-list.html', listHtml(posts) + '\n');
   console.log(posts.length, 'inlägg publicerade');
   console.log(drafts.length ? `Dolda utkast (${drafts.length}): ${drafts.sort().join(', ')}` : 'Inga dolda utkast');
-  if (problems.length) process.exit(1);
+  // Startsidorna byggs alltid om, även vid fel, så att de aldrig ligger efter listan. Felaktiga inlägg är redan utelämnade.
   (await import('./gen-pages.mjs')).run();
+  if (problems.length) process.exit(1);
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) await main();
