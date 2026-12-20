@@ -33,6 +33,16 @@ assert.ok(html.includes('<ul><li>one</li><li><a href="https://example.com"'));
 assert.ok(html.includes('<img src="assets/devlog/img/a.jpg" alt="pic"'));
 assert.ok(mdToHtml('"quote" `<x>`').includes('<code>&lt;x&gt;</code>'));
 assert.ok(pageHtml(posts[0]).includes('<title>December &lt;b&gt; |'));
+// Helskärmssidan: Back/Home, förra/nästa månad, bildtext, ingen dialog.
+const page = pageHtml(posts[0], posts[1], undefined);
+assert.ok(page.includes('href="site/index.html#devlog"') && page.includes('>Home<'), 'Back och Home finns');
+assert.ok(page.includes('rel="prev"') && page.includes('posts/2026-10.html') && !page.includes('rel="next"'), 'bara äldre grannen');
+assert.ok(pageHtml(posts[1], undefined, posts[0]).includes('rel="next"'));
+assert.ok(!pageHtml(posts[0]).includes('devlog-pager'), 'ingen pager utan grannar');
+assert.ok(page.includes('<h1 class="display">December &lt;b&gt;</h1>') && page.includes('Newest &amp; best'));
+assert.ok(!page.includes('<script') && !page.includes('<dialog'), 'sidan funkar utan JS');
+assert.ok(mdToHtml('![A cat](assets/devlog/img/a.jpg)').includes('<figure><img src="assets/devlog/img/a.jpg" alt="A cat" loading="lazy"><figcaption>A cat</figcaption></figure>'), 'ensam bild blir figur');
+assert.ok(mdToHtml('Text ![pic](assets/a.jpg) mer').startsWith('<p>'), 'bild i löpande text förblir stycke');
 assert.equal(monthLabel('2026-12'), 'December 2026');
 assert.equal(parseFrontmatter('no frontmatter').body, 'no frontmatter');
 console.log('devlog: alla tester gick bra');

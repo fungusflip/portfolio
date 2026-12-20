@@ -293,8 +293,38 @@ html { scroll-behavior: smooth; scroll-padding-top: 76px; -webkit-text-size-adju
 .devlog-summary { color: var(--text-dim); margin: 0; }
 .devlog-read { margin-top: auto; }
 .devlog-empty { color: var(--text-dim); }
-.devlog-post { max-width: 46rem; padding-block: 32px 64px; }
-.devlog-post .dlg-body { overflow: visible; padding: 0; margin-top: 18px; }
+/* Inläggssidan: en egen läsvy i helskärm. Samma färgvariabler som resten av sidan. */
+.devlog-bar { position: sticky; top: 0; z-index: 10; background: var(--bg-deep); border-bottom: 1px solid var(--line); padding-top: env(safe-area-inset-top); }
+.devlog-bar-row { display: flex; justify-content: space-between; gap: 16px; max-width: 64rem; margin-inline: auto; padding: 0 max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left)); }
+.devlog-bar-row a, .devlog-end a { display: inline-flex; align-items: center; min-height: 48px; font-weight: 700; color: var(--accent); text-decoration: none; }
+.devlog-bar-row a:hover, .devlog-end a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.devlog-post { padding: clamp(32px, 7vw, 72px) max(20px, env(safe-area-inset-right)) 72px max(20px, env(safe-area-inset-left)); }
+.devlog-head { max-width: 68ch; margin: 0 auto clamp(28px, 5vw, 48px); }
+.devlog-head h1 { font-size: clamp(32px, 6.5vw, 64px); line-height: 1.12; text-wrap: balance; overflow-wrap: anywhere; margin-bottom: 20px; }
+.devlog-lede { font-size: clamp(19px, 2.4vw, 22px); line-height: 1.5; color: var(--text-dim); margin-bottom: 20px; }
+/* Tre kolumner: texten i mitten (ca 68 tecken), figurer får gå ut i sidorna upp till 64rem. */
+.devlog-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 68ch) minmax(0, 1fr); font-size: clamp(18px, 1.05rem + 0.25vw, 20px); line-height: 1.75; }
+.devlog-body > * { grid-column: 2; margin: 0 0 1.3em; }
+.devlog-body > figure { grid-column: 1 / -1; justify-self: center; width: 100%; max-width: 64rem; margin-block: 1.2em 1.8em; }
+.devlog-body h2 { font: 800 clamp(24px, 3.4vw, 30px)/1.25 var(--body); margin-top: 2em; text-wrap: balance; }
+.devlog-body h3, .devlog-body h4 { font: 800 21px/1.3 var(--body); margin-top: 1.6em; }
+.devlog-body ul, .devlog-body ol { padding-left: 1.4em; }
+.devlog-body ul { list-style: disc; }
+.devlog-body li { margin-bottom: .4em; padding-left: .2em; }
+.devlog-body a { color: var(--accent); text-underline-offset: 3px; }
+.devlog-body a:hover { text-decoration-thickness: 2px; }
+.devlog-body img { display: block; width: 100%; height: auto; border-radius: 12px; background: var(--frame); }
+.devlog-body figcaption { color: var(--text-dim); font-size: 15px; line-height: 1.5; margin-top: 8px; max-width: 68ch; margin-inline: auto; }
+.devlog-body code { font-size: .9em; padding: .1em .35em; border-radius: 6px; background: var(--line); overflow-wrap: anywhere; }
+.devlog-pager { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); max-width: 64rem; margin: clamp(48px, 8vw, 80px) auto 0; padding-top: 32px; border-top: 1px solid var(--line); }
+.devlog-pager a { display: flex; flex-direction: column; gap: 4px; padding: 18px 20px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); color: var(--text); text-decoration: none; }
+.devlog-pager a:hover { border-color: var(--accent); }
+.devlog-nav-next { text-align: right; }
+.devlog-nav-label { font: 700 13px/1 var(--body); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+.devlog-nav-month { font-weight: 800; }
+.devlog-nav-title { color: var(--text-dim); }
+.devlog-end { display: flex; justify-content: space-between; gap: 16px; max-width: 64rem; margin: 32px auto 0; }
+@media (max-width: 640px) { .devlog-nav-next { text-align: left; } }
 
 /* ---------- Reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {

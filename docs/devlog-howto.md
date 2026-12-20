@@ -8,4 +8,6 @@ One post per month, one markdown file per month.
 
 Markdown supported: `##` headings, paragraphs, `-` lists, `1.` lists, `[text](url)`, `![alt](assets/devlog/img/pic.jpg)`, `**bold**`, `*italic*`. Raw HTML is shown as text on purpose. Put images in `assets/devlog/img/` and always write an alt text.
 
+Each post opens as its own full-screen reading page (`assets/devlog/posts/YYYY-MM.html`), a plain link that works without JavaScript. A paragraph that contains only an image becomes a wide figure with the alt text as caption. Previous and next month links are added at the bottom automatically.
+
 Newest post is listed first. Nothing is tracked and nothing loads from other sites. Test: `node tests/devlog.test.mjs`.
