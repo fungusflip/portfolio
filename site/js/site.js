@@ -153,8 +153,7 @@ async function openProject(p, opener, fromHash) {
     const res = await fetch(R(p.content));
     if (!res.ok) throw new Error(res.status);
     const tpl = document.createElement('template');
-    const text = await res.text();
-    tpl.innerHTML = text;
+    tpl.innerHTML = await res.text();
     // Egna media i innehållet pekar relativt repo-roten (assets/...), så de funkar i 3D-spelet; här görs de om på samma sätt som projects-data (../assets/...).
     tpl.content.querySelectorAll('[src^="assets/"], [poster^="assets/"]').forEach(n => {
       ['src', 'poster'].forEach(a => { const v = n.getAttribute(a); if (v && v.startsWith('assets/')) n.setAttribute(a, R('../' + v)); });
@@ -178,7 +177,7 @@ $('#dlgClose2').addEventListener('click', closeDialog);
 dlg.addEventListener('click', e => { if (e.target === dlg) closeDialog(); });
 dlg.addEventListener('close', () => {
   dlg.querySelectorAll('video').forEach(v => v.pause());
-  if (/^#project=/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
+  if (location.hash.startsWith('#project=')) history.replaceState(null, '', location.pathname + location.search);
   if (lastFocus) lastFocus.focus();
 });
 function fromHash() {

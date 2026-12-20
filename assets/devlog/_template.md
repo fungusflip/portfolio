@@ -1,28 +1,54 @@
 ---
-# Kopiera den här filen till assets/devlog/ÅÅÅÅ-MM.md (t.ex. 2027-01.md) och fyll i.
+# Kopiera inte för hand: kör  node site/new-devlog.mjs  (eller  node site/new-devlog.mjs 2027-01)  så skapas filen åt dig.
 # title:    rubriken på inlägget
 # month:    ÅÅÅÅ-MM, samma som filnamnet
-# summary:  en mening som syns i listan
-# projects: vilka projekt det gäller, namnen som står i Work-listan
+# summary:  en mening som syns i listan och när länken delas
+# projects: vilka projekt det gäller, namnen som står i Work-listan (blir länkar till Work)
+# cover:    valfri omslagsbild, sökväg från repots rot, t.ex. assets/devlog/img/2027-01.jpg (ta bort # för att slå på)
+# coverAlt: alt-text till omslagsbilden, krävs om cover används
 # draft:    true = syns inte på sidan. Ta bort raden när inlägget är klart.
 title: [fill in]
 month: [fill in, like 2027-01]
 summary: [fill in, one sentence]
 projects: [Project one, Project two]
+# cover: assets/devlog/img/2027-01.jpg
+# coverAlt: [Describe the cover picture in one sentence]
 draft: true
 ---
 
-## Projects this month
+<!-- Kommentarer som den här visas aldrig på sidan. Rubrikerna nedan är förslag, byt ut eller ta bort efter behov. -->
 
-<!-- Which projects did you touch? What did you actually do on each? -->
-- [Project name]: [what changed, in one line]
+## Shipped
 
-## Progress as a gamedev
+<!-- One line per project, each with a verb and an outcome. Example: "Rebuilt the leg rig, so the walk cycle now loops without popping." -->
+- [Project one]: [what you did, and what it does now]
+- [Project two]: [what you did, and what it does now]
 
-<!-- What moved forward? What got stuck? What did you learn? Be honest, small is fine. -->
-[Write a few sentences.]
+## Proof
 
-## A little about life
+<!-- One screenshot, one clip or one number. Always write the alt text (the part inside the first brackets). Image: ![alt text](assets/devlog/img/2027-01-name.jpg)  Clip: ![alt text](assets/devlog/img/2027-01-name.mp4) -->
+[One screenshot, clip or number, and one sentence on what it shows.]
 
-<!-- Anything outside the editor you want to share: where you are, what you read, played or cooked. Skip what you want to keep private. -->
-[Write a few sentences.]
+## Stuck on
+
+<!-- What did not work yet, and what you tried. Small is fine. -->
+[One or two sentences.]
+
+## Learned
+
+<!-- One thing you would tell yourself a month ago. -->
+[One or two sentences.]
+
+## Next month
+
+- [First thing]
+- [Second thing]
+
+## Time spent
+
+<!-- Optional. Delete this whole section if you did not keep track. -->
+[Rough hours per project.]
+
+Off-screen: [One line about life outside work, like something you read, played, cooked or visited.]
+
+<!-- Rule for the Off-screen line: nothing about health, money or other people. Delete the line if nothing fits. -->

@@ -1,6 +1,8 @@
-// Kör från repots rot:  node site/check-links.mjs
+// Kör: node site/check-links.mjs   (från vilken mapp som helst)
 // Kollar att alla lokala länkar/bilder i site/index.html och i projects-data.js finns.
 import fs from 'fs';
+import { fileURLToPath } from 'url';
+process.chdir(fileURLToPath(new URL('..', import.meta.url))); // Funkar från vilken mapp som helst
 import path from 'path';
 import { PROJECTS } from './js/projects-data.js';
 const html = fs.readFileSync('site/index.html', 'utf8');

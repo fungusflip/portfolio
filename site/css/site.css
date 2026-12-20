@@ -288,43 +288,101 @@ html { scroll-behavior: smooth; scroll-padding-top: 76px; -webkit-text-size-adju
 .dlg-error { color: var(--text-dim); }
 
 /* ---------- Devlog: lista över månadsinlägg + fristående inläggssida ---------- */
-.devlog-list { display: grid; gap: 18px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+.devlog-list { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+.devlog-list > li:only-child { max-width: 48rem; }
+.devlog-year { grid-column: 1 / -1; }
+.devlog-year-title { font: 800 clamp(20px, 2.4vw, 26px)/1.2 var(--body); color: var(--accent); margin: 12px 0 0; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
 .devlog-item article { height: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 20px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }
+.devlog-item .card-title { font-size: clamp(17px, 1.4vw, 20px); text-wrap: balance; }
+.devlog-thumb { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 10px; background: var(--frame); }
 .devlog-summary { color: var(--text-dim); margin: 0; }
 .devlog-read { margin-top: auto; }
 .devlog-empty { color: var(--text-dim); }
-/* Inläggssidan: en egen läsvy i helskärm. Samma färgvariabler som resten av sidan. */
-.devlog-bar { position: sticky; top: 0; z-index: 10; background: var(--bg-deep); border-bottom: 1px solid var(--line); padding-top: env(safe-area-inset-top); }
-.devlog-bar-row { display: flex; justify-content: space-between; gap: 16px; max-width: 88rem; margin-inline: auto; padding: 0 max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left)); }
+.devlog-item .tags a { color: inherit; text-decoration: none; }
+.devlog-item .tags a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* Inläggssidan. En gemensam kolumnbredd (--col) för rubrik, text, bilder, stapel och sidfot, så att vänsterkanten är densamma överallt. */
+body.devlog-page { margin: 0; --col: min(100%, 92rem); --measure: 100ch; }
+@media (min-width: 1900px) { body.devlog-page { --col: min(100%, 100rem); } }
+.devlog-bar { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--bg-deep) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); padding-top: env(safe-area-inset-top); }
+/* Stapeln ligger utanför .devlog-post (som har 20px sidpadding), därför +40px så att texten i den hamnar på samma kant som sidans text. */
+.devlog-bar-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; max-width: calc(var(--col) + 40px); margin-inline: auto; padding: 0 max(20px, env(safe-area-inset-right)) 0 max(20px, env(safe-area-inset-left)); }
 .devlog-bar-row a, .devlog-end a { display: inline-flex; align-items: center; min-height: 48px; font-weight: 700; color: var(--accent); text-decoration: none; }
 .devlog-bar-row a:hover, .devlog-end a:hover { text-decoration: underline; text-underline-offset: 4px; }
-.devlog-post { padding: clamp(32px, 7vw, 72px) max(20px, env(safe-area-inset-right)) 72px max(20px, env(safe-area-inset-left)); }
-.devlog-head { max-width: 100ch; margin: 0 auto clamp(28px, 5vw, 48px); }
-.devlog-head h1 { font-size: clamp(32px, 6.5vw, 64px); line-height: 1.12; text-wrap: balance; overflow-wrap: anywhere; margin-bottom: 20px; }
-.devlog-lede { font-size: clamp(19px, 2.4vw, 22px); line-height: 1.5; color: var(--text-dim); margin-bottom: 20px; }
-/* Tre kolumner: texten i mitten (ca 68 tecken), figurer får gå ut i sidorna upp till 88rem. */
-.devlog-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 100ch) minmax(0, 1fr); font-size: clamp(18px, 1.05rem + 0.4vw, 22px); line-height: 1.75; }
-.devlog-body > * { grid-column: 2; margin: 0 0 1.3em; }
-.devlog-body > figure { grid-column: 1 / -1; justify-self: center; width: 100%; max-width: 88rem; margin-block: 1.2em 1.8em; }
-.devlog-body h2 { font: 800 clamp(24px, 3.4vw, 30px)/1.25 var(--body); margin-top: 2em; text-wrap: balance; }
-.devlog-body h3, .devlog-body h4 { font: 800 21px/1.3 var(--body); margin-top: 1.6em; }
+.devlog-bar-month { flex: 1; min-width: 0; text-align: center; font: 700 14px/1 var(--body); letter-spacing: .12em; text-transform: uppercase; color: var(--text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0; transition: opacity .25s ease; }
+.devlog-bar.is-scrolled .devlog-bar-month { opacity: 1; }
+.devlog-progress { height: 3px; background: transparent; }
+.devlog-progress span { display: block; height: 100%; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform .1s linear; }
+.devlog-post { padding: clamp(32px, 6vw, 72px) max(20px, env(safe-area-inset-right)) 72px max(20px, env(safe-area-inset-left)); }
+.devlog-head { max-width: var(--col); margin: 0 auto clamp(32px, 5vw, 64px); }
+.devlog-head h1 { font-family: var(--display); font-weight: 400; font-size: clamp(30px, 5vw, 56px); line-height: 1.12; text-transform: uppercase; text-wrap: balance; overflow-wrap: anywhere; margin-bottom: 20px; }
+.devlog-head .eyebrow { flex-wrap: wrap; row-gap: 6px; }
+.devlog-read-time { color: var(--text-dim); letter-spacing: .08em; }
+.devlog-read-time::before { content: '\00b7'; margin-right: 10px; color: var(--accent); }
+.devlog-lede { max-width: var(--measure); font-size: clamp(19px, 2.4vw, 24px); line-height: 1.5; color: var(--text-dim); margin-bottom: 20px; }
+.devlog-head .tags { gap: 10px; margin-bottom: 20px; }
+.devlog-head .tags li { padding: 0; font-size: 15px; background: var(--surface); border: 1px solid var(--line-strong); }
+.devlog-head .tags a { display: block; padding: 8px 16px; color: var(--text); text-decoration: none; border-radius: 999px; }
+.devlog-head .tags a:hover { background: var(--line); }
+.devlog-head .tags a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.devlog-copy { font: 700 14px/1 var(--body); color: var(--accent); background: none; border: 1px solid var(--line-strong); border-radius: 999px; padding: 12px 18px; min-height: 44px; cursor: pointer; }
+.devlog-copy:hover { background: var(--surface); }
+.devlog-copy:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.devlog-copy[hidden] { display: none; }
+.devlog-cover { max-width: var(--col); margin: 0 auto clamp(32px, 5vw, 56px); }
+.devlog-cover img { display: block; width: 100%; max-height: 70vh; object-fit: cover; border-radius: 14px; background: var(--frame); }
+.devlog-cover figcaption, .devlog-body figcaption { color: var(--text-dim); font-size: 15px; line-height: 1.5; margin-top: 8px; max-width: var(--measure); }
+.devlog-toc { max-width: var(--col); margin: 0 auto clamp(28px, 4vw, 48px); padding: 18px 22px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.devlog-toc-title { font: 700 13px/1 var(--body); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin: 0 0 10px; }
+.devlog-toc ol { list-style: decimal; padding-left: 1.4em; columns: 2 18rem; column-gap: 32px; }
+.devlog-toc li { padding: 2px 0; }
+.devlog-toc a { color: var(--text); text-underline-offset: 3px; }
+.devlog-toc a:hover { color: var(--accent); }
+
+.devlog-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, var(--col)) minmax(0, 1fr); font-size: clamp(18px, 1.05rem + .4vw, 22px); line-height: 1.75; overflow-wrap: break-word; }
+@media (min-width: 1900px) { .devlog-body { font-size: 25px; } }
+.devlog-body:focus { outline: none; }
+.devlog-body > * { grid-column: 2; margin: 0 0 1.3em; min-width: 0; }
+/* Löpande text får inte bli för bred att läsa: samma vänsterkant, men högst --measure. Bilder, kod och tabeller använder hela kolumnen. */
+.devlog-body > :is(p, ul, ol, blockquote, h2, h3, h4, h5, h6) { max-width: var(--measure); }
+.devlog-body > figure { grid-column: 2; width: 100%; margin-block: 1.2em 1.8em; }
+.devlog-body h2 { font: 800 clamp(24px, 3.4vw, 32px)/1.25 var(--body); margin-top: 1.6em; padding-top: .2em; text-wrap: balance; scroll-margin-top: 72px; }
+.devlog-body h2 + * { margin-top: 0; }
+.devlog-body h3, .devlog-body h4 { font: 800 21px/1.3 var(--body); margin-top: 1.6em; scroll-margin-top: 72px; }
 .devlog-body ul, .devlog-body ol { padding-left: 1.4em; }
 .devlog-body ul { list-style: disc; }
+.devlog-body ol { list-style: decimal; }
+.devlog-body li ul, .devlog-body li ol { margin-top: .4em; }
 .devlog-body li { margin-bottom: .4em; padding-left: .2em; }
 .devlog-body a { color: var(--accent); text-underline-offset: 3px; }
 .devlog-body a:hover { text-decoration-thickness: 2px; }
-.devlog-body img { display: block; width: 100%; height: auto; border-radius: 12px; background: var(--frame); }
-.devlog-body figcaption { color: var(--text-dim); font-size: 15px; line-height: 1.5; margin-top: 8px; max-width: 100ch; margin-inline: auto; }
-.devlog-body code { font-size: .9em; padding: .1em .35em; border-radius: 6px; background: var(--line); overflow-wrap: anywhere; }
-.devlog-pager { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); max-width: 88rem; margin: clamp(48px, 8vw, 80px) auto 0; padding-top: 32px; border-top: 1px solid var(--line); }
-.devlog-pager a { display: flex; flex-direction: column; gap: 4px; padding: 18px 20px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); color: var(--text); text-decoration: none; }
-.devlog-pager a:hover { border-color: var(--accent); }
+.devlog-body :is(a, button):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.devlog-body img, .devlog-body video { display: block; width: 100%; height: auto; border-radius: 12px; background: var(--frame); }
+.devlog-body hr { border: 0; border-top: 1px solid var(--line); margin-block: 2em; }
+.devlog-body blockquote { padding: .2em 0 .2em 1.2em; border-left: 4px solid var(--accent); color: var(--text-dim); }
+.devlog-body blockquote > :last-child { margin-bottom: 0; }
+.devlog-body code { font-size: .9em; padding: .1em .35em; border-radius: 6px; background: var(--line); color: var(--text); overflow-wrap: anywhere; }
+.devlog-body pre { max-width: 100%; overflow-x: auto; padding: 18px 22px; border-radius: 12px; background: var(--bg-deep); border: 1px solid var(--line); font-size: .85em; line-height: 1.55; }
+.devlog-body pre code { padding: 0; background: none; overflow-wrap: normal; white-space: pre; }
+.devlog-table { max-width: 100%; overflow-x: auto; }
+.devlog-body table { border-collapse: collapse; min-width: 100%; font-size: .9em; }
+.devlog-body th, .devlog-body td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.devlog-body th { font-weight: 800; border-bottom: 2px solid var(--line-strong); }
+.devlog-pager { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); max-width: var(--col); margin: clamp(48px, 8vw, 80px) auto 0; padding-top: 32px; border-top: 1px solid var(--line); }
+.devlog-pager a { display: flex; flex-direction: column; gap: 4px; padding: 18px 20px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); color: var(--text); text-decoration: none; transition: transform .2s ease, border-color .2s ease; }
+.devlog-pager a:hover { border-color: var(--accent); transform: translateY(-2px); }
+.devlog-pager a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .devlog-nav-next { text-align: right; }
 .devlog-nav-label { font: 700 13px/1 var(--body); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
 .devlog-nav-month { font-weight: 800; }
 .devlog-nav-title { color: var(--text-dim); }
-.devlog-end { display: flex; justify-content: space-between; gap: 16px; max-width: 88rem; margin: 32px auto 0; }
+.devlog-end { display: flex; justify-content: space-between; gap: 16px; max-width: var(--col); margin: 32px auto 0; padding-top: 16px; border-top: 1px solid var(--line); }
 @media (max-width: 640px) { .devlog-nav-next { text-align: left; } }
+@media (max-width: 560px) { .devlog-bar-month { display: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .devlog-bar-month, .devlog-progress span, .devlog-pager a { transition: none; }
+  .devlog-pager a:hover { transform: none; }
+}
 
 /* ---------- Reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {
@@ -339,12 +397,20 @@ html { scroll-behavior: smooth; scroll-padding-top: 76px; -webkit-text-size-adju
 
 /* ---------- Utskrift: bara det viktiga ---------- */
 @media print {
-  .site-header, .skip-link, .leaves, .chips, .hero .btn-row, .drive-card, .drive-mini, .grid, #work .section-lede, .nav-toggle, .site-footer a[href^="mailto"] { display: none !important; }
+  .site-header, .devlog-bar, .devlog-pager, .devlog-end, .devlog-copy, .devlog-toc, .skip-link, .leaves, .chips, .hero .btn-row, .drive-card, .drive-mini, .grid, #work .section-lede, .nav-toggle, .site-footer a[href^="mailto"] { display: none !important; }
   .site-root { --bg: #fff; --bg-deep: #fff; --surface: #fff; --text: #000; --text-dim: #333; --accent: #7a2a08; --line: #bbb; }
   .site-root { background: #fff; color: #000; font-size: 11pt; }
   .hero, .section, .section-alt { background: none; padding: 16pt 0; }
   .js .reveal { opacity: 1 !important; transform: none !important; }
   a { color: #000; }
+  body.devlog-page { --col: 100%; --measure: 100%; }
+  .devlog-post { padding: 0; }
+  .devlog-body { display: block; font-size: 11pt; line-height: 1.5; color: #000; }
+  .devlog-head h1 { font-size: 22pt; color: #000; }
+  .devlog-body pre, .devlog-body code { background: #eee; color: #000; border-color: #bbb; }
+  .devlog-body pre { white-space: pre-wrap; break-inside: avoid; }
+  .devlog-body img, .devlog-body video, .devlog-body figure { break-inside: avoid; max-width: 100%; }
+  .devlog-body a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 9pt; }
   #cv a[href]::after, .mail::after { content: ' (' attr(href) ')'; font-size: 9pt; font-weight: 400; }
   .quotes figure, .pillars li, .cta-panel { box-shadow: none; break-inside: avoid; }
 }
