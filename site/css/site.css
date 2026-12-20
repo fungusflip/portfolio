@@ -287,6 +287,15 @@ html { scroll-behavior: smooth; scroll-padding-top: 76px; -webkit-text-size-adju
 .dlg-foot { display: flex; flex-wrap: wrap; gap: 12px; padding: 14px 22px 18px; border-top: 1px solid var(--line); }
 .dlg-error { color: var(--text-dim); }
 
+/* ---------- Devlog: lista över månadsinlägg + fristående inläggssida ---------- */
+.devlog-list { display: grid; gap: 18px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+.devlog-item article { height: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 20px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }
+.devlog-summary { color: var(--text-dim); margin: 0; }
+.devlog-read { margin-top: auto; }
+.devlog-empty { color: var(--text-dim); }
+.devlog-post { max-width: 46rem; padding-block: 32px 64px; }
+.devlog-post .dlg-body { overflow: visible; padding: 0; margin-top: 18px; }
+
 /* ---------- Reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

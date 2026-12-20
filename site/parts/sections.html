@@ -47,6 +47,20 @@
       </div>
     </section>
 
+    <!-- DEVLOG (ett inlägg i månaden: assets/devlog/*.md, se docs/devlog-howto.md; listan skrivs av site/gen-devlog.mjs) -->
+    <section class="section" id="devlog" aria-labelledby="devlogTitle">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <p class="eyebrow">One post a month</p>
+          <h2 id="devlogTitle" class="display">Devlog</h2>
+          <p class="section-lede">What I worked on, how it went, and a little about life outside the editor.</p>
+        </div>
+        <ul class="devlog-list" id="devlogList">
+{{DEVLOG_LIST}}
+        </ul>
+      </div>
+    </section>
+
     <!-- ABOUT -->
     <section class="section" id="about" aria-labelledby="aboutTitle">
       <div class="wrap about-grid">
@@ -74,7 +88,7 @@
             <p>The short version of everything above, with dates and details.</p>
           </div>
           <div class="btn-row">
-            <a class="btn btn-primary" href="../assets/cv/Filip_Renemark_CV.pdf" target="_blank" rel="noopener">Download PDF<span class="visually-hidden"> (opens in a new tab)</span></a>
+            <a class="btn btn-primary" href="{{ROOT}}assets/cv/Filip_Renemark_CV.pdf" target="_blank" rel="noopener">Download PDF<span class="visually-hidden"> (opens in a new tab)</span></a>
             <a class="btn btn-ghost" href="https://filip.renemark.se/975-2" target="_blank" rel="noopener">View online<span class="visually-hidden"> (opens in a new tab)</span></a>
           </div>
         </div>

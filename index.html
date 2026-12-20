@@ -42,7 +42,7 @@
   <link rel="stylesheet" href="css/style.css?v=170">
   <!-- Den vanliga webbplatsen under spelet (se site/). site.css laddas EFTER style.css och är
        avgränsad till .site-root, så att de två inte krockar. -->
-  <link rel="stylesheet" href="site/css/site.css?v=12">
+  <link rel="stylesheet" href="site/css/site.css?v=13">
   <!-- Markerar att JS finns, så att reveal-animationerna bara döljer saker när de kan visas igen. -->
   <script>document.documentElement.classList.add('js');</script>
 
@@ -92,6 +92,7 @@
         <ul>
           <li data-more><a href="#clients">Clients</a></li>
           <li><a href="#work">Work</a></li>
+          <li data-more><a href="#devlog">Devlog</a></li>
           <li><a href="#about">About</a></li>
           <li data-more><a href="#cv">CV</a></li>
           <li><a href="#contact">Contact</a></li>
@@ -201,6 +202,20 @@
         <p class="visually-hidden" id="filterStatus" role="status" aria-live="polite"></p>
         <ul class="grid" id="grid">
           <li class="noscript-note"><noscript>The project grid needs JavaScript. All projects are also listed on <a href="https://filip.renemark.se/">filip.renemark.se</a>.</noscript></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- DEVLOG (ett inlägg i månaden: assets/devlog/*.md, se docs/devlog-howto.md; listan skrivs av site/gen-devlog.mjs) -->
+    <section class="section" id="devlog" aria-labelledby="devlogTitle">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <p class="eyebrow">One post a month</p>
+          <h2 id="devlogTitle" class="display">Devlog</h2>
+          <p class="section-lede">What I worked on, how it went, and a little about life outside the editor.</p>
+        </div>
+        <ul class="devlog-list" id="devlogList">
+          <li class="devlog-empty">The first post is coming soon.</li>
         </ul>
       </div>
     </section>
@@ -371,7 +386,7 @@
 
   <!-- Startar programmet. type="module" krävs för att "import" ska fungera.
        Ligger sist i body så att canvasen redan finns när koden körs. -->
-  <script type="module" src="site/js/site.js?v=13"></script>
+  <script type="module" src="site/js/site.js?v=14"></script>
   <script type="module" src="js/main.js?v=167"></script>
 </body>
 </html>

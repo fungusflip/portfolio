@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&display=swap">
-  <link rel="stylesheet" href="css/site.css?v=11">
+  <link rel="stylesheet" href="css/site.css?v=12">
   <!-- Markerar att JS finns, så att reveal-animationerna bara döljer saker när de kan visas igen. -->
   <script>document.documentElement.classList.add('js');</script>
 </head>
@@ -39,6 +39,7 @@
         <ul>
           <li data-more><a href="#clients">Clients</a></li>
           <li><a href="#work">Work</a></li>
+          <li data-more><a href="#devlog">Devlog</a></li>
           <li><a href="#about">About</a></li>
           <li data-more><a href="#cv">CV</a></li>
           <li><a href="#contact">Contact</a></li>
@@ -132,6 +133,20 @@
       </div>
     </section>
 
+    <!-- DEVLOG (ett inlägg i månaden: assets/devlog/*.md, se docs/devlog-howto.md; listan skrivs av site/gen-devlog.mjs) -->
+    <section class="section" id="devlog" aria-labelledby="devlogTitle">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <p class="eyebrow">One post a month</p>
+          <h2 id="devlogTitle" class="display">Devlog</h2>
+          <p class="section-lede">What I worked on, how it went, and a little about life outside the editor.</p>
+        </div>
+        <ul class="devlog-list" id="devlogList">
+          <li class="devlog-empty">The first post is coming soon.</li>
+        </ul>
+      </div>
+    </section>
+
     <!-- ABOUT -->
     <section class="section" id="about" aria-labelledby="aboutTitle">
       <div class="wrap about-grid">
@@ -218,6 +233,6 @@
   </dialog>
 <!-- @/footer -->
 
-  <script type="module" src="js/site.js?v=8"></script>
+  <script type="module" src="js/site.js?v=9"></script>
 </body>
 </html>

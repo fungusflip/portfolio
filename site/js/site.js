@@ -141,7 +141,7 @@ async function openProject(p, opener, fromHash) {
   const body = $('#dlgBody'); body.replaceChildren(el('p', 'dlg-error', 'Loading…'));
   body.scrollTop = 0;
   if (!dlg.open) dlg.showModal();
-  if (!fromHash) history.replaceState(null, '', '#project=' + p.id);
+  if (!fromHash) history.replaceState(null, '', (p.devlog ? '#post=' : '#project=') + (p.devlog || p.id));
 
   // Huvudbild/-video överst; videon laddas först här, med kontroller.
   const hero = el('figure', 'dlg-hero' + (p.phone ? ' phone' : ''));
@@ -153,7 +153,9 @@ async function openProject(p, opener, fromHash) {
     const res = await fetch(R(p.content));
     if (!res.ok) throw new Error(res.status);
     const tpl = document.createElement('template');
-    tpl.innerHTML = await res.text();
+    const text = await res.text();
+    // Devlog-inlägg är hela sidor (fungerar utan JS): här tas bara texten i #postBody.
+    tpl.innerHTML = p.devlog ? new DOMParser().parseFromString(text, 'text/html').getElementById('postBody').innerHTML : text;
     // Egna media i innehållet pekar relativt repo-roten (assets/...), så de funkar i 3D-spelet; här görs de om på samma sätt som projects-data (../assets/...).
     tpl.content.querySelectorAll('[src^="assets/"], [poster^="assets/"]').forEach(n => {
       ['src', 'poster'].forEach(a => { const v = n.getAttribute(a); if (v && v.startsWith('assets/')) n.setAttribute(a, R('../' + v)); });
@@ -167,6 +169,24 @@ async function openProject(p, opener, fromHash) {
     body.replaceChildren(hero, el('p', 'dlg-error', 'Could not load the write-up. Use the button below to open the full page.'));
   }
 }
+// ---------- Devlog: länken går till en riktig sida (funkar utan JS); med JS öppnas den i samma dialog ----------
+function openPost(li, opener, fromHash) {
+  const slug = li.dataset.post;
+  openProject({
+    id: 'devlog-' + slug, devlog: slug,
+    category: 'Devlog · ' + li.querySelector('.card-cat').textContent,
+    title: li.querySelector('.card-title').textContent,
+    tags: [...li.querySelectorAll('.tags li')].map(t => t.textContent),
+    url: li.querySelector('a.devlog-read').href,
+    content: '../assets/devlog/posts/' + slug + '.html',
+  }, opener, fromHash);
+}
+document.querySelectorAll('.devlog-item').forEach(li => {
+  const a = li.querySelector('a.devlog-read');
+  a.setAttribute('aria-haspopup', 'dialog');
+  a.addEventListener('click', e => { e.preventDefault(); openPost(li, a); });
+});
+
 function closeDialog() {
   dlg.querySelectorAll('video').forEach(v => v.pause());
   dlg.close();
@@ -177,10 +197,13 @@ $('#dlgClose2').addEventListener('click', closeDialog);
 dlg.addEventListener('click', e => { if (e.target === dlg) closeDialog(); });
 dlg.addEventListener('close', () => {
   dlg.querySelectorAll('video').forEach(v => v.pause());
-  if (location.hash.startsWith('#project=')) history.replaceState(null, '', location.pathname + location.search);
+  if (/^#(project|post)=/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
   if (lastFocus) lastFocus.focus();
 });
 function fromHash() {
+  const post = location.hash.match(/^#post=([\w-]+)/);
+  const li = post && document.querySelector(`.devlog-item[data-post="${post[1]}"]`);
+  if (li) { openPost(li, null, true); return; }
   const m = location.hash.match(/^#project=([\w-]+)/);
   const p = m && PROJECTS.find(x => x.id === m[1]);
   if (p) openProject(p, null, true);
