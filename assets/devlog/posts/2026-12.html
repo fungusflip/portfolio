@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&display=swap">
-  <link rel="stylesheet" href="site/css/site.css?v=17">
+  <link rel="stylesheet" href="site/css/site.css?v=18">
 </head>
 <body class="site-root devlog-page">
   <a class="skip-link" href="assets/devlog/posts/2026-12.html#postBody">Skip to the post</a>
@@ -78,10 +78,7 @@ float Out = sqrt(max(UpperLength * UpperLength - Along * Along, 0.0));</code></p
 <p>The room is the next thing. It is 954 separate actors, about 660 of them tiles, and each is its own draw call. I wrote <code>room_tiles_instanced.py</code>, which groups the tiles by material into a few instanced mesh components. It is written but I have not run it yet, so there is no result to show.</p>
 <h2 id="the-shaders">The shaders</h2>
 <p>The look is mostly lighting and shaders. Unlit shows how plain the textures underneath are, and the wireframe shows where the triangles go: the centipede is dense, the room is mostly flat boxes.</p>
-<figure class="wide compare" data-compare data-lit="assets/devlog/img/coldroom-lit.jpg" data-unlit="assets/devlog/img/coldroom-unlit.jpg" data-wire="assets/devlog/img/coldroom-wireframe.jpg" data-gif="assets/devlog/img/coldroom-lit-unlit-wireframe.gif">
-<picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/devlog/img/coldroom-lit.jpg"><img src="assets/devlog/img/coldroom-lit-unlit-wireframe.gif" alt="The same view in three modes. Lit: dark purple room, one warm strip of light under the door. Unlit: plain textures, no lighting. Wireframe: the room in orange lines, the centipede in blue." width="1600" height="900" loading="lazy"></picture>
-<figcaption>The same view in three modes. Lit: dark purple room, one warm strip of light under the door. Unlit: plain textures, no lighting. Wireframe: the room in orange lines, the centipede in blue.</figcaption>
-</figure>
+<figure class="wide"><img width="3624" height="675" src="assets/devlog/img/coldroom-lit-unlit-wireframe-strip.jpg" alt="The same view in three modes. Lit: dark purple room, one warm strip of light under the door. Unlit: plain textures, no lighting. Wireframe: the room in orange lines, the centipede in blue." loading="lazy"><figcaption>The same view in three modes. Lit: dark purple room, one warm strip of light under the door. Unlit: plain textures, no lighting. Wireframe: the room in orange lines, the centipede in blue.</figcaption></figure>
 <p>The Detail Lighting view mode shows how much the surface detail catches light.</p>
 <figure class="small"><img width="2400" height="1350" src="assets/devlog/img/coldroom-detail-lighting.jpg" alt="The same view in the Detail Lighting view mode: a flat dark red room, with the door, the tiles and the framed drawing picking up light from the surface detail." loading="lazy"><figcaption>The same view in the Detail Lighting view mode: a flat dark red room, with the door, the tiles and the framed drawing picking up light from the surface detail.</figcaption></figure>
 <p>18 shader files, about 2400 lines, all commented. The ones I like most:</p>

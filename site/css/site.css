@@ -302,8 +302,8 @@ html { scroll-behavior: smooth; scroll-padding-top: 76px; -webkit-text-size-adju
 .devlog-item .tags a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 /* Inläggssidan. En gemensam kolumnbredd (--col) för rubrik, text, bilder, stapel och sidfot, så att vänsterkanten är densamma överallt. */
-body.devlog-page { margin: 0; --col: min(100%, 92rem); --measure: 100ch; }
-@media (min-width: 1900px) { body.devlog-page { --col: min(100%, 100rem); --measure: 110ch; } }
+body.devlog-page { margin: 0; --col: min(100%, 92rem); --measure: 70ch; }
+@media (min-width: 1900px) { body.devlog-page { --col: min(100%, 100rem); --measure: 72ch; } }
 @media (min-width: 2200px) { body.devlog-page { --col: min(100%, 110rem); } }
 .devlog-bar { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--bg-deep) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); padding-top: env(safe-area-inset-top); }
 /* Stapeln ligger utanför .devlog-post (som har 20px sidpadding), därför +40px så att texten i den hamnar på samma kant som sidans text. */
@@ -360,10 +360,10 @@ body.devlog-page { margin: 0; --col: min(100%, 92rem); --measure: 100ch; }
 .devlog-body > * { grid-column: 2; margin: 0 0 1.3em; min-width: 0; }
 /* Löpande text får inte bli för bred att läsa: samma vänsterkant, men högst --measure. Bilder, kod och tabeller använder hela kolumnen. */
 .devlog-body > :is(p, ul, ol, blockquote, h2, h3, h4, h5, h6) { max-width: var(--measure); }
-.devlog-body > figure { grid-column: 2; width: min(100%, 52rem); margin-block: -.4em 1.9em; }
-.devlog-body > figure.small { width: min(100%, 32rem); }
+.devlog-body > figure { grid-column: 2; width: min(100%, var(--measure)); margin-block: -.4em 1.9em; }
+.devlog-body > figure.small { width: min(100%, 34rem); }
 .devlog-body > figure.wide { width: 100%; }
-.devlog-body > .fig-pair { grid-column: 2; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; width: min(100%, 52rem); margin: -.4em 0 1.9em; align-items: start; }
+.devlog-body > .fig-pair { grid-column: 2; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; width: min(100%, var(--measure)); margin: -.4em 0 1.9em; align-items: start; }
 .devlog-body .fig-pair figure { margin: 0; }
 .devlog-body figcaption { text-wrap: pretty; }
 @media (max-width: 640px) { .devlog-body > .fig-pair { grid-template-columns: 1fr; gap: 20px; } .devlog-body > figure { margin-bottom: 1.8em; } }
