@@ -201,6 +201,14 @@ export function renderMarkdown(md, opts = {}) {
 </figure>`);
       continue;
     }
+    // ::more Rubrik ... ::end  ->  en hopfällbar <details> för den som vill veta mer. Innehållet är vanlig markdown.
+    if ((m = /^::more\s+(.+)$/.exec(line)) && !inComment) {
+      flush();
+      const inner = [];
+      for (i++; i < lines.length && !/^::end\s*$/.test(lines[i]); i++) inner.push(lines[i]);
+      out.push(`<details class="more"><summary>${inline(m[1].trim(), opts)}</summary>${renderMarkdown(inner.join('\n'), { ...opts, headings: false }).html}</details>`);
+      continue;
+    }
     // HTML-kommentarer: hela eller delar av rader, även över flera rader.
     if (inComment) {
       const end = line.indexOf('-->');
