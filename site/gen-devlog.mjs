@@ -506,10 +506,9 @@ export function pageHtml(p, older, newer, cssV = '') {
   <main class="devlog-post">
     <article>
       <header class="devlog-head">
-        <p class="eyebrow"><time datetime="${esc(p.month)}">${esc(monthLabel(p.month))}</time><span class="devlog-read-time">${esc(p.minutes)}</span></p>
+        <p class="eyebrow"><time datetime="${esc(p.month)}">${esc(monthLabel(p.month))}</time><span class="devlog-read-time">${esc(p.minutes)}</span><button type="button" class="devlog-copy" hidden>Copy link</button><span class="visually-hidden devlog-copy-status" role="status"></span></p>
         <h1 class="display">${esc(p.title)}</h1>
         ${p.summary ? `<p class="devlog-lede">${esc(p.summary)}</p>\n        ` : ''}${tags}
-        <button type="button" class="devlog-copy" hidden>Copy link</button><span class="visually-hidden devlog-copy-status" role="status"></span>
       </header>${cover}
       <div id="postBody" class="devlog-body${tocHtml ? ' has-toc' : ''}" tabindex="-1">${tocHtml}
 ${bodyHtml}
