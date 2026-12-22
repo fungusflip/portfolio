@@ -376,12 +376,36 @@ const PAGE_SCRIPT = `(function () {
   }
 })();`;
 
+// Bildens mått (jpg/png) läses ur filhuvudet så att <img> får width/height och sidan inte hoppar när bilden laddas.
+export function imageSize(file) {
+  try {
+    const b = fs.readFileSync(file);
+    if (b.readUInt32BE(0) === 0x89504e47) return { w: b.readUInt32BE(16), h: b.readUInt32BE(20) };
+    if (b[0] === 0xff && b[1] === 0xd8) {
+      for (let i = 2; i + 9 < b.length;) {
+        if (b[i] !== 0xff) { i++; continue; }
+        const m = b[i + 1];
+        if (m >= 0xc0 && m <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(m)) return { h: b.readUInt16BE(i + 5), w: b.readUInt16BE(i + 7) };
+        i += 2 + b.readUInt16BE(i + 2);
+      }
+    }
+  } catch { /* filen saknas: ingen storlek */ }
+  return null;
+}
+export function addImageSizes(html, root = '.') {
+  return html.replace(/<img src="(assets\/[^"]+\.(?:jpe?g|png))"(?![^>]*\bwidth=)/gi, (all, src) => {
+    const d = imageSize(path.join(root, src));
+    return d ? `<img width="${d.w}" height="${d.h}" src="${src}"` : all;
+  });
+}
+
 // Hela sidan i helskärm (funkar utan JS, "Read post" är en vanlig länk hit). <base> gör att assets/... i texten stämmer,
 // därför är ankarlänkar skrivna med hela sökvägen (assets/devlog/posts/ÅÅÅÅ-MM.html#...).
 // older/newer är grannarna i listan (eller undefined) och blir länkar längst ner. cssV = cache-numret för site.css.
 export function pageHtml(p, older, newer, cssV = '') {
   const self = `assets/devlog/posts/${p.slug}.html`;
-  const { html: bodyHtml, headings } = renderMarkdown(p.body, { anchorBase: self });
+  const { html: rawBody, headings } = renderMarkdown(p.body, { anchorBase: self });
+  const bodyHtml = addImageSizes(rawBody);
   const toc = headings.filter(h => h.level === 2);
   const tocHtml = toc.length >= 4 ? `
       <nav class="devlog-toc" aria-label="In this post">
