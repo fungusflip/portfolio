@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <base href="../../../">
+  <title>December 2026: a procedural centipede in a cold room | Devlog | Filip Renemark</title>
+  <meta name="description" content="A procedural centipede in Unreal Engine 5, built from C++ data and shaders, in a room that rotted for forty years.">
+  <link rel="canonical" href="https://filip.renemark.se/assets/devlog/posts/2026-12.html">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://filip.renemark.se/assets/devlog/posts/2026-12.html">
+  <meta property="og:title" content="December 2026: a procedural centipede in a cold room">
+  <meta property="og:description" content="A procedural centipede in Unreal Engine 5, built from C++ data and shaders, in a room that rotted for forty years.">
+  <meta property="og:image" content="https://filip.renemark.se/assets/images/preview.jpg?v=3">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#3d3358" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#fff3d6" media="(prefers-color-scheme: light)">
+  <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&display=swap">
+  <link rel="stylesheet" href="site/css/site.css?v=15">
+</head>
+<body class="site-root devlog-page">
+  <a class="skip-link" href="assets/devlog/posts/2026-12.html#postBody">Skip to the post</a>
+  <header class="devlog-bar">
+    <nav class="devlog-bar-row" aria-label="Devlog">
+      <a href="site/index.html#devlog">&larr; Back to devlog</a>
+      <span class="devlog-bar-month" aria-hidden="true">December 2026</span>
+      <a href="site/index.html">Home</a>
+    </nav>
+    <div class="devlog-progress" aria-hidden="true"><span></span></div>
+  </header>
+  <main class="devlog-post">
+    <article>
+      <header class="devlog-head">
+        <p class="eyebrow"><time datetime="2026-12">December 2026</time><span class="devlog-read-time">4 min read</span></p>
+        <h1 class="display">December 2026: a procedural centipede in a cold room</h1>
+        <p class="devlog-lede">A procedural centipede in Unreal Engine 5, built from C++ data and shaders, in a room that rotted for forty years.</p>
+        <ul class="tags" aria-label="Projects this month"><li><a href="site/index.html#work">Procedural Centipede</a></li><li><a href="site/index.html#work">Portfolio site</a></li></ul>
+        <button type="button" class="devlog-copy" hidden>Copy link</button><span class="visually-hidden devlog-copy-status" role="status"></span>
+      </header>
+      <div id="postBody" class="devlog-body has-toc" tabindex="-1">
+      <nav class="devlog-toc" aria-label="In this post">
+        <p class="devlog-toc-title">In this post</p>
+        <ol><li><a href="assets/devlog/posts/2026-12.html#where-it-came-from">Where it came from</a></li><li><a href="assets/devlog/posts/2026-12.html#the-body-is-data-not-a-mesh">The body is data, not a mesh</a></li><li><a href="assets/devlog/posts/2026-12.html#walking-without-sliding">Walking without sliding</a></li><li><a href="assets/devlog/posts/2026-12.html#the-shaders">The shaders</a></li><li><a href="assets/devlog/posts/2026-12.html#next-time">Next time</a></li></ol>
+      </nav>
+<p>I spent December on a procedural centipede in Unreal Engine 5. The goal was a 10 second clip of it crawling through a cold room towards a warm light. It took 212 commits in ten days, 83 of them on one day. The commit graph looks like a heart monitor, which suits a centipede with a heart.</p>
+<figure><video controls muted playsinline preload="metadata" src="assets/devlog/img/agony-render.mp4" aria-label="The full Agony_5 render, 55 seconds, silent. The centipede crawls through the cold room towards the warm light."></video><figcaption>The full Agony_5 render, 55 seconds, silent. The centipede crawls through the cold room towards the warm light.</figcaption></figure>
+<p>The render is silent on purpose. The music I used while working is not mine to publish.</p>
+<h2 id="where-it-came-from">Where it came from</h2>
+<p>I wanted one piece that looks like a mood instead of a demo. The mood references are Munch&#39;s <em>Vampire</em> (warm, but bleeding while it rests), Berserk and Gachiakuta (heavy ink, cramped dread), and the song <em>Agony</em> by Young Lean, which is why the render is called Agony_5. Nothing is copied. They set the rules for colour and feeling.</p>
+<p>The rule for the room is one sentence: age the room. It is a washroom that has been shut for forty years, and something bled in it last week.</p>
+<p>The palette follows from that: about 60% purple, 30% green, and 10% red. Red is only the heart and the blood, so your eye always finds them first.</p>
+<p>There are five of my own drawings hanging in frames, and three doors that never open: one plain, one with no knob, one planked shut. Each has a weak warm light behind it. Very relatable doors.</p>
+<figure><img src="assets/devlog/img/render-figure-drawing.jpg" alt="A pale figure and one of my drawings in the corner of the room, with the centipede along the wall." loading="lazy"><figcaption>A pale figure and one of my drawings in the corner of the room, with the centipede along the wall.</figcaption></figure>
+<h2 id="the-body-is-data-not-a-mesh">The body is data, not a mesh</h2>
+<p>There is no sculpted model. One body segment is a table of six rings with 20 points each, pasted into a header and mirrored. <code>ACentipede::RebuildBody</code> lofts the rings into one Geometry Script dynamic mesh, then adds head, tail, mouths (pincers, split jaw, sucker) and wings with a hinge rig. Every settings struct has clamps, so a slider cannot break the mesh. Change the numbers and you get a different creature, and the walking, eyes and veins come along for free.</p>
+<figure><img src="assets/devlog/img/render-body-closeup.jpg" alt="Close on the body: ribs, legs, the heart glowing at the head end and a framed drawing above." loading="lazy"><figcaption>Close on the body: ribs, legs, the heart glowing at the head end and a framed drawing above.</figcaption></figure>
+<figure><img src="assets/devlog/img/diagram-body.png" alt="Diagram: segment loops in a header feed CentipedeSegmentLoft, then ACentipede::RebuildBody builds one mesh with head, tail, mouths and wings." loading="lazy"><figcaption>Diagram: segment loops in a header feed CentipedeSegmentLoft, then ACentipede::RebuildBody builds one mesh with head, tail, mouths and wings.</figcaption></figure>
+<h2 id="walking-without-sliding">Walking without sliding</h2>
+<p>Each foot is a small state machine: fresh, planted, swinging, re-stepping. A planted foot is pinned in world space, so it never skates when the body moves. The state machine compiles without Unreal, so I tested it as a plain C++ file before it went near the engine.</p>
+<figure><img src="assets/devlog/img/render-floor-corner.jpg" alt="The centipede resting on the tiled floor, lit from inside by the heart." loading="lazy"><figcaption>The centipede resting on the tiled floor, lit from inside by the heart.</figcaption></figure>
+<p>The walk is not animated in the usual way.</p>
+<p>A bake step writes hip, knee and foot positions for every leg into UV channels 1 to 6 of the mesh. A vertex shader reads them back in World Position Offset and does the rest on the GPU: the gait, the ground (found with the Global Distance Field, 16 steps down), a 9-point bend along the body, and two-bone IK for the knees. The knee is just the law of cosines:</p>
+<pre tabindex="0"><code class="language-hlsl">// Keep the distance inside what the two bones can span.
+Reach = clamp(Reach, abs(UpperLength - LowerLength) + 0.01,
+              (UpperLength + LowerLength) * 0.999);
+
+// How far along the hip-foot line, and how far out from it, the knee sits.
+float Along = (UpperLength * UpperLength - LowerLength * LowerLength
+               + Reach * Reach) / (2.0 * Reach);
+float Out = sqrt(max(UpperLength * UpperLength - Along * Along, 0.0));</code></pre>
+<p>A mood layer sits on top in C++: personality, shiver and follow-through, so a nervous centipede walks differently from a calm one.</p>
+<h2 id="the-shaders">The shaders</h2>
+<figure><img src="assets/devlog/img/render-lit-unlit-wireframe.jpg" alt="The same view three ways: lit, unlit and wireframe. Unlit shows the textures and no lighting, wireframe shows the triangles. The orange lamp icons are editor markers." loading="lazy"><figcaption>The same view three ways: lit, unlit and wireframe. Unlit shows the textures and no lighting, wireframe shows the triangles. The orange lamp icons are editor markers.</figcaption></figure>
+<p>The look is mostly lighting and shaders. Unlit shows how plain the textures underneath are.</p>
+<p>18 shader files, about 2400 lines, all commented. The ones I like most:</p>
+<ul><li><strong>Eyes:</strong> 24 eye styles in one shader. The eye data is painted into vertex colours, and each eye&#39;s blink timing is hidden in the length of its direction vector, so every eye blinks on its own clock with no extra data.</li><li><strong>Veins:</strong> the pulse is delayed by the distance from the heart and synced to the beat time in C++. The further a vein is from the heart, the later it throbs.</li><li><strong>Figures:</strong> the pale figures in the room are a raymarched smoke shape, not a mesh.</li><li><strong>The room:</strong> grime and tile wear are computed in world space, so the walls need no extra meshes or texture sets.</li><li><strong>Glow:</strong> the heart is a baked emissive light source, and Lumen lets it light the floor.</li><li><strong>Hand outro:</strong> five phases of a dark hand, drawn as ink strokes at 12 fps.</li></ul>
+<p>Rooms are built by Unreal Python scripts that are safe to re-run, which is how the doors, grime and frames get placed.</p>
+<figure><img src="assets/devlog/img/render-curl-detail.jpg" alt="The ending: the centipede curled into a ring, pink heart light on the tiles and blood on the floor." loading="lazy"><figcaption>The ending: the centipede curled into a ring, pink heart light on the tiles and blood on the floor.</figcaption></figure>
+<h2 id="next-time">Next time</h2>
+<p>I build and look early, in small steps, and I check every render right after it finishes. I plan the shot list before I build the room. Yes, that should have been step one. The room is 954 separate actors, and the repeated pieces (tiles, frames, grime) are not instanced yet. That is on the list.</p>
+      </div>
+    </article>
+    <p class="devlog-end"><a href="site/index.html#devlog">&larr; Back to devlog</a> <a href="site/index.html">Home</a></p>
+  </main>
+  <script>(function () {
+  var bar = document.querySelector('.devlog-bar');
+  var line = document.querySelector('.devlog-progress span');
+  var busy = false;
+  function update() {
+    busy = false;
+    var y = window.pageYOffset || document.documentElement.scrollTop;
+    var max = document.documentElement.scrollHeight - window.innerHeight;
+    if (line) line.style.transform = 'scaleX(' + (max > 0 ? Math.min(1, Math.max(0, y / max)) : 0) + ')';
+    if (bar) bar.classList.toggle('is-scrolled', y > 240);
+  }
+  window.addEventListener('scroll', function () { if (!busy) { busy = true; requestAnimationFrame(update); } }, { passive: true });
+  window.addEventListener('resize', update);
+  update();
+  var btn = document.querySelector('.devlog-copy');
+  var status = document.querySelector('.devlog-copy-status');
+  // Innehållsförteckningen: det avsnitt som är i bild får aria-current. Ingen rörelse, bara en markering.
+  var tocLinks = document.querySelectorAll('.devlog-toc a');
+  if (tocLinks.length && 'IntersectionObserver' in window) {
+    var heads = [], seen = {};
+    Array.prototype.forEach.call(tocLinks, function (a) {
+      var h = document.getElementById(a.getAttribute('href').split('#')[1]);
+      if (h) heads.push({ el: h, link: a });
+    });
+    var mark = function () {
+      var cur = null;
+      heads.forEach(function (h) { if (!cur && seen[h.el.id]) cur = h; });
+      if (!cur) return;
+      heads.forEach(function (h) { if (h === cur) h.link.setAttribute('aria-current', 'location'); else h.link.removeAttribute('aria-current'); });
+    };
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { seen[e.target.id] = e.isIntersecting; });
+      mark();
+    }, { rootMargin: '-80px 0px -60% 0px' });
+    heads.forEach(function (h) { io.observe(h.el); });
+  }
+  if (btn && navigator.clipboard) {
+    btn.hidden = false;
+    btn.addEventListener('click', function () {
+      navigator.clipboard.writeText(location.href.split('#')[0]).then(function () {
+        btn.textContent = 'Link copied';
+        if (status) status.textContent = 'Link copied';
+        setTimeout(function () { btn.textContent = 'Copy link'; if (status) status.textContent = ''; }, 2000);
+      }).catch(function () {
+        if (status) status.textContent = 'Could not copy the link';
+      });
+    });
+  }
+})();</script>
+</body>
+</html>
