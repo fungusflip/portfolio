@@ -360,8 +360,20 @@ body.devlog-page { margin: 0; --col: min(100%, 92rem); --measure: 100ch; }
 .devlog-body > * { grid-column: 2; margin: 0 0 1.3em; min-width: 0; }
 /* Löpande text får inte bli för bred att läsa: samma vänsterkant, men högst --measure. Bilder, kod och tabeller använder hela kolumnen. */
 .devlog-body > :is(p, ul, ol, blockquote, h2, h3, h4, h5, h6) { max-width: var(--measure); }
-.devlog-body > figure { grid-column: 2; width: 100%; margin-block: 1.2em 1.8em; }
-.devlog-body h2 { font: 800 clamp(24px, 3.4vw, 32px)/1.25 var(--body); margin-top: 1.6em; padding-top: .2em; text-wrap: balance; scroll-margin-top: 72px; }
+.devlog-body > figure { grid-column: 2; width: min(100%, 52rem); margin-block: -.4em 1.9em; }
+.devlog-body > figure.small { width: min(100%, 32rem); }
+.devlog-body > figure.wide { width: 100%; }
+.devlog-body > .fig-pair { grid-column: 2; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; width: min(100%, 52rem); margin: -.4em 0 1.9em; align-items: start; }
+.devlog-body .fig-pair figure { margin: 0; }
+.devlog-body figcaption { text-wrap: pretty; }
+@media (max-width: 640px) { .devlog-body > .fig-pair { grid-template-columns: 1fr; gap: 20px; } .devlog-body > figure { margin-bottom: 1.8em; } }
+.compare-bar { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 10px; }
+.compare-bar button { font: 700 16px/1 var(--body); color: var(--text-dim); background: none; border: 0; border-bottom: 3px solid transparent; padding: 10px 2px 7px; min-height: 44px; cursor: pointer; }
+.compare-bar button:hover { color: var(--text); }
+.compare-bar button[aria-pressed="true"] { color: var(--text); border-bottom-color: var(--accent); }
+.devlog-body .compare-bar button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+.devlog-body .compare figcaption { margin-top: 4px; }
+.devlog-body h2 { font: 800 clamp(24px, 3.4vw, 32px)/1.25 var(--body); margin-top: 2.6em; padding-top: .2em; text-wrap: balance; scroll-margin-top: 72px; }
 .devlog-body h2 + * { margin-top: 0; }
 .devlog-body h3, .devlog-body h4 { font: 800 21px/1.3 var(--body); margin-top: 1.6em; scroll-margin-top: 72px; }
 .devlog-body ul, .devlog-body ol { padding-left: 1.4em; }

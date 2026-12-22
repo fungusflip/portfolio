@@ -163,10 +163,14 @@ export function renderMarkdown(md, opts = {}) {
   let para = [], list = null;
   const flushPara = () => {
     if (!para.length) return;
-    const html = inline(para.join(' '), opts);
-    // Ett stycke som bara är en bild eller video blir en figur (bred på sidan) med alt-texten som bildtext.
+    // Valfri storlek efter bilden: ![alt](url){.wide} | {.small} | {.half}. Utan klass är figuren läsbredd.
+    let text = para.join(' '), figClass = '';
+    const cm = /\s*\{\.([a-z-]+)\}$/.exec(text);
+    if (cm && /^!\[/.test(text)) { figClass = cm[1]; text = text.slice(0, cm.index); }
+    const html = inline(text, opts);
+    // Ett stycke som bara är en bild eller video blir en figur med alt-texten som bildtext.
     const fig = /^<(?:img|video) [^>]*?(?:alt|aria-label)="([^"]*)"[^>]*>(?:<\/video>)?$/.exec(html);
-    out.push(fig ? `<figure>${html}${fig[1] ? `<figcaption>${fig[1]}</figcaption>` : ''}</figure>` : `<p>${html}</p>`);
+    out.push(fig ? `<figure${figClass ? ` class="${figClass}"` : ''}>${html}${fig[1] ? `<figcaption>${fig[1]}</figcaption>` : ''}</figure>` : `<p>${html}</p>`);
     para = [];
   };
   const flushList = () => { if (list) { out.push(renderList(list, opts)); list = null; } };
@@ -183,6 +187,18 @@ export function renderMarkdown(md, opts = {}) {
       const code = [];
       for (i++; i < lines.length && !new RegExp(`^\\s*${fence[0]}{${fence.length},}\\s*$`).test(lines[i]); i++) code.push(lines[i]);
       out.push(`<pre tabindex="0"><code${lang ? ` class="language-${lang}"` : ''}>${esc(code.join('\n'))}</code></pre>`);
+      continue;
+    }
+    // ::compare gif=... lit=... unlit=... wire=... | bildtext  ->  en GIF som loopar, och med JS tre knappar (Lit/Unlit/Wireframe).
+    if ((m = /^::compare\s+(.*)$/.exec(line)) && !inComment) {
+      flush();
+      const [attrs, cap = ''] = m[1].split(/\s+\|\s+/);
+      const a = Object.fromEntries([...attrs.matchAll(/(\w+)=(\S+)/g)].map(x => [x[1], esc(x[2])]));
+      const c = esc(cap.trim());
+      out.push(`<figure class="wide compare" data-compare data-lit="${a.lit}" data-unlit="${a.unlit}" data-wire="${a.wire}" data-gif="${a.gif}">
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="${a.lit}"><img src="${a.gif}" alt="${c}" width="1600" height="900" loading="lazy"></picture>
+<figcaption>${c}</figcaption>
+</figure>`);
       continue;
     }
     // HTML-kommentarer: hela eller delar av rader, även över flera rader.
@@ -237,6 +253,12 @@ export function renderMarkdown(md, opts = {}) {
     } else { flushList(); para.push(line.trim()); }
   }
   flush();
+  // Två figurer med klassen half i rad hamnar bredvid varandra.
+  for (let k = 0; k + 1 < out.length; k++) {
+    if (out[k].startsWith('<figure class="half">') && out[k + 1].startsWith('<figure class="half">')) {
+      out.splice(k, 2, `<div class="fig-pair">${out[k]}${out[k + 1]}</div>`);
+    }
+  }
   return { html: out.join('\n'), headings };
 }
 export const mdToHtml = (md, opts) => renderMarkdown(md, opts).html;
@@ -362,6 +384,30 @@ const PAGE_SCRIPT = `(function () {
     }, { rootMargin: '-80px 0px -60% 0px' });
     heads.forEach(function (h) { io.observe(h.el); });
   }
+  // Lit/Unlit/Wireframe: GIF loopar utan JS. Med JS kommer knappar, och med reducerad rörelse börjar det på Lit utan loop.
+  Array.prototype.forEach.call(document.querySelectorAll('[data-compare]'), function (fig) {
+    var img = fig.querySelector('img'), pic = fig.querySelector('picture');
+    var still = { lit: fig.dataset.lit, unlit: fig.dataset.unlit, wire: fig.dataset.wire };
+    var labels = [['lit', 'Lit'], ['unlit', 'Unlit'], ['wire', 'Wireframe']];
+    var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!reduce) labels.push(['loop', 'Loop']);
+    var row = document.createElement('div');
+    row.className = 'compare-bar'; row.setAttribute('role', 'group'); row.setAttribute('aria-label', 'View mode');
+    var btns = {};
+    function pick(k) {
+      if (pic) { var s = pic.querySelector('source'); if (s) s.remove(); }
+      img.src = k === 'loop' ? fig.dataset.gif : still[k];
+      Object.keys(btns).forEach(function (n) { btns[n].setAttribute('aria-pressed', String(n === k)); });
+    }
+    labels.forEach(function (l) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.textContent = l[1]; b.setAttribute('aria-pressed', 'false');
+      b.addEventListener('click', function () { pick(l[0]); });
+      btns[l[0]] = b; row.appendChild(b);
+    });
+    fig.insertBefore(row, fig.querySelector('figcaption'));
+    Object.keys(btns).forEach(function (n) { btns[n].setAttribute('aria-pressed', String(reduce ? n === 'lit' : n === 'loop')); });
+  });
   if (btn && navigator.clipboard) {
     btn.hidden = false;
     btn.addEventListener('click', function () {
@@ -395,7 +441,7 @@ export function imageSize(file) {
 export function addImageSizes(html, root = '.') {
   return html.replace(/<img src="(assets\/[^"]+\.(?:jpe?g|png))"(?![^>]*\bwidth=)/gi, (all, src) => {
     const d = imageSize(path.join(root, src));
-    return d ? `<img width="${d.w}" height="${d.h}" src="${src}"` : all;
+    return d ? `<img width="${d.w}" height="${d.h}"${/\.png$/i.test(src) ? ` style="max-width:${d.w}px"` : ''} src="${src}"` : all;
   });
 }
 
