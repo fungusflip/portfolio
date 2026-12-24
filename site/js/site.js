@@ -3,6 +3,7 @@
 import { PROJECTS } from './projects-data.js';
 import { getSeason, getSeasonConfig, seasonActive } from '../../js/season.js';
 import { createSeasonMenu } from '../../js/seasonmenu.js';
+import { enhanceLevels } from './levels.js?v=1';
 
 // Sökvägarna i projects-data.js (../assets/...) räknas från site/-mappen. Här görs de om till
 // adresser som stämmer oavsett vilken sida som laddar skriptet.
@@ -163,6 +164,7 @@ async function openProject(p, opener, fromHash) {
     tpl.content.querySelectorAll('img, iframe').forEach(i => { i.loading = 'lazy'; if (!i.hasAttribute('alt') && i.tagName === 'IMG') i.alt = ''; });
     if (dlg.dataset.id !== p.id) return; // Hann bytas/stängas under laddning.
     body.replaceChildren(hero, tpl.content);
+    enhanceLevels(body);
   } catch (e) {
     body.replaceChildren(hero, el('p', 'dlg-error', 'Could not load the write-up. Use the button below to open the full page.'));
   }

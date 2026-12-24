@@ -205,6 +205,24 @@ export const PROJECTS = [
     "phone": false
   },
   {
+    "id": "grief-game",
+    "title": "A Game About Grief (WIP)",
+    "category": "Technical Art",
+    "featured": false,
+    "freelance": false,
+    "tags": [
+      "Unreal",
+      "C++",
+      "Story"
+    ],
+    "poster": null,
+    "video": null,
+    "still": "../assets/content-media/grief-game/sea.jpg",
+    "url": "",
+    "content": "../assets/content/grief-game.html",
+    "phone": false
+  },
+  {
     "id": "idle-village",
     "title": "Idle Village",
     "category": "Programming",

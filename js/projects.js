@@ -36,6 +36,7 @@ export const PROJECTS = [
   // HIDDEN for now (Filip): BioYield entry kept out of the portfolio. Remove the leading // to show it again.
   // { world: WORLDS.techart, title: 'BioYield: Unreal VFX & Systems', media: 'assets/videos/bioyield.mp4', url: '', category: 'Unreal · Niagara · VFX · Post-process · Houdini', content: 'assets/content/bioyield.html' },
   { world: WORLDS.techart, title: 'Camilla: Procedural Robots', media: 'assets/videos/camilla-robots.mp4', url: 'https://filip.renemark.se/misc/1544', category: '★ Freelance · Houdini · Procedural · VFX', content: 'assets/content/camilla.html' },
+  { world: WORLDS.techart, title: 'A Game About Grief (WIP)', media: 'assets/content-media/grief-game/sea.jpg', url: '', category: 'Unreal · C++ · Story', content: 'assets/content/grief-game.html' },
 
 
   // --- Programming-världen ---

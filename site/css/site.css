@@ -251,7 +251,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 76px; -webkit-text-size-adju
 .footer-row nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; }
 
 /* ---------- Projektdialog ---------- */
-.project-dialog { margin: auto; width: min(860px, 100% - 24px); max-height: calc(100dvh - 24px); padding: 0; border: 1px solid var(--line); border-radius: 20px; background: var(--bg); color: var(--text); box-shadow: 0 30px 80px rgba(0, 0, 0, .55); overflow: hidden; }
+.project-dialog { margin: auto; width: calc(100vw - 24px); max-width: none; height: calc(100dvh - 24px); max-height: none; padding: 0; border: 1px solid var(--line); border-radius: 20px; background: var(--bg); color: var(--text); box-shadow: 0 30px 80px rgba(0, 0, 0, .55); overflow: hidden; }
 .project-dialog[open] { display: flex; }
 .project-dialog::backdrop { background: rgba(20, 12, 34, .72); backdrop-filter: blur(3px); }
 .dlg { display: flex; flex-direction: column; width: 100%; max-height: calc(100dvh - 24px); }
@@ -260,7 +260,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 76px; -webkit-text-size-adju
 .dlg-cat { font: 700 12px/1 var(--body); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin-bottom: 10px; }
 .dlg-close { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid var(--line); background: transparent; color: var(--text); font-size: 28px; line-height: 1; cursor: pointer; }
 .dlg-close:hover { border-color: var(--accent); color: var(--accent); }
-.dlg-body { overflow-y: auto; padding: 20px 22px; overscroll-behavior: contain; }
+.dlg-body { flex: 1; overflow-y: auto; padding: 20px max(22px, calc((100% - 1200px) / 2)); overscroll-behavior: contain; }
 .dlg-body h2, .dlg-body h3 { font: 800 20px/1.3 var(--body); margin: 1.4em 0 .5em; }
 .dlg-body figure { margin: 18px 0; }
 .dlg-body figcaption { color: var(--text-dim); font-size: 14px; margin-top: 6px; }
@@ -520,3 +520,74 @@ body.list-open .season-switch--game, body.panel-open .season-switch--game { disp
 .devlog-body details.more[open] { padding-bottom: 4px; }
 .devlog-body details.more > :not(summary) { margin: 0 0 1.1em; font-size: .92em; }
 .devlog-body details.more > :is(figure, .devlog-table, pre) { max-width: 100%; }
+
+/* Tekniska fördjupningar i projektdialogen. */
+.dlg-body details.more { margin: 0 0 1.1em; padding: 0 14px; border: 1px solid var(--line); border-radius: 12px; }
+.dlg-body details.more > summary { cursor: pointer; padding: 12px 0; font-weight: 700; color: var(--accent); }
+.dlg-body details.more pre { overflow-x: auto; }
+
+/* ---------- Nivåer (spelprojektet): rutnät av kapitelkort utan skript, stor visare med skript (js/levels.js) ---------- */
+.levels-list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: 16px; }
+.levels-list .level { margin: 0; border: 1px solid var(--line, rgba(127, 127, 127, .35)); border-radius: 12px; overflow: hidden; }
+.levels-list .level img { display: block; width: 100%; height: auto; border-radius: 0; }
+.levels-list .level-text { padding: 10px 14px; }
+.levels-list .level-text p { margin: 6px 0 0; }
+.level-num { opacity: .7; font-variant-numeric: tabular-nums; }
+.levels-end { margin: 18px 0 8px; font-style: italic; text-align: center; }
+
+.lv { max-width: 860px; margin-inline: auto; }
+.lv-stage { position: relative; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; background: var(--frame); touch-action: pan-y; }
+.lv-zoom { display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+.lv-zoom[hidden], .lv-card[hidden] { display: none; }
+.lv .lv-zoom img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 0; }
+.lv-hint { position: absolute; right: 10px; bottom: 10px; padding: 4px 10px; border-radius: 999px; background: rgba(20, 12, 34, .75); color: #fff3d6; font: 600 12px/1.4 var(--body); }
+.lv-card { display: grid; place-items: center; height: 100%; padding: 20px; text-align: center; font: 400 clamp(22px, 4vw, 40px)/1.2 var(--display); color: #fff3d6; background: linear-gradient(#4a3f69, #2b5566); }
+.lv-arrow { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid rgba(255, 243, 214, .6); background: rgba(20, 12, 34, .7); color: #fff3d6; font: 400 28px/1 var(--body); cursor: pointer; padding: 0 0 4px; }
+.lv-stage .lv-arrow { position: absolute; top: calc(50% - 22px); }
+.lv-prev { left: 10px; }
+.lv-next { right: 10px; }
+.lv-info { padding: 14px 2px 12px; min-height: 140px; }
+.lv-count { display: block; font: 700 12px/1 var(--body); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+.lv-name { display: block; font: 800 22px/1.25 var(--body); margin-bottom: 4px; }
+.lv-text p { margin: 0 0 4px; max-width: 68ch; }
+.lv-strip { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.lv-thumb { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 3px; border: 2px solid transparent; border-radius: 10px; background: none; color: var(--text-dim); font: 600 12px/1.3 var(--body); text-align: left; cursor: pointer; }
+.lv-thumb img, .lv-thumb-fill { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.lv .lv-thumb img { height: auto; border-radius: 6px; }
+.lv-thumb-fill { display: grid; place-items: center; color: #fff3d6; border-radius: 6px; background: linear-gradient(#4a3f69, #2b5566); }
+.lv-thumb:hover { border-color: var(--line-strong); color: var(--text); }
+.lv-thumb[aria-current="true"] { border-color: var(--accent); color: var(--text); }
+.lv-thumb-num { opacity: .7; }
+.lv :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.lv-zoom:focus-visible { outline-offset: -5px; }
+
+.lv-box { margin: auto; padding: 0; border: 0; background: transparent; color: #fff3d6; width: min(96vw, calc((100dvh - 110px) * 16 / 9)); max-width: none; max-height: none; overflow: visible; }
+.lv-box::backdrop { background: rgba(10, 6, 20, .92); }
+.lv .lv-box img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: contain; border-radius: 10px; }
+.lv-box-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 10px; }
+.lv-box-cap { margin: 0; text-align: center; font-weight: 700; white-space: pre; }
+.lv-close { display: block; margin: 0 0 8px auto; width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid rgba(255, 243, 214, .6); background: transparent; color: #fff3d6; font-size: 26px; cursor: pointer; }
+
+/* Bred skärm: bilden till vänster, text och miniatyrer till höger, så att allt syns på en gång. */
+@media (min-width: 1100px) {
+  .lv { max-width: none; display: grid; grid-template-columns: minmax(0, 1fr) 340px; grid-template-rows: auto 1fr; gap: 0 22px; align-items: start; }
+  .lv-stage { grid-column: 1; grid-row: 1 / span 2; }
+  .lv-info { grid-column: 2; grid-row: 1; padding: 0 0 14px; min-height: 218px; }
+  .lv-strip { grid-column: 2; grid-row: 2; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+  .lv-strip .lv-thumb { padding: 2px; }
+  .lv-strip .lv-thumb-label { font-size: 0; text-align: center; }
+  .lv-strip .lv-thumb-num { font-size: 12px; }
+}
+
+@media (max-width: 640px) {
+  .lv-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+  .lv-thumb { padding: 2px; }
+  .lv-thumb-label { font-size: 0; text-align: center; }
+  .lv-thumb-num { font-size: 12px; }
+  .lv-stage .lv-arrow { width: 36px; height: 36px; top: calc(50% - 18px); font-size: 24px; }
+  .lv-prev { left: 6px; }
+  .lv-next { right: 6px; }
+  .lv-hint { display: none; }
+  .lv-info { min-height: 170px; }
+  .lv-name { font-size: 19px; }
+}

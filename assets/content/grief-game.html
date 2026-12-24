@@ -1,0 +1,74 @@
+<div class="facts">
+ <div><b>Role</b><span>Idea, story, direction and playtesting. AI agents wrote most of the code.</span></div>
+ <div><b>Tools</b><span>C++, Unreal Python, Geometry Script, HLSL</span></div>
+ <div><b>Engine</b><span>Unreal 5.8</span></div>
+</div>
+<p><b>Work in progress.</b> The game, its pictures and this page are still changing.</p>
+<p>A small game about grief where you are a centipede walking through rooms. The stages are built on my experience of grief, not on exact moments from my life. Each room has its own thing to do, and the centipede changes to handle what it meets.</p>
+
+<!-- TODO Filip: add one video walking through two or three rooms -->
+
+
+<h2>The levels</h2>
+<div class="levels">
+<ol class="levels-list">
+ <li class="level"><img src="assets/content-media/grief-game/cold-room.jpg" alt="Cold Room" loading="lazy"><div class="level-text"><span class="level-num">01</span> <b class="level-name">Cold Room</b><p>I knock on one shut door and pull at the nails in another, then leave them both and keep warm by the bed. It stands for leaving a cold place and learning to warm yourself.</p></div></li>
+ <li class="level"><img src="assets/content-media/grief-game/under.jpg" alt="Under the floor" loading="lazy"><div class="level-text"><span class="level-num">02</span> <b class="level-name">Under the floor</b><p>I walk through the dark under the floor while the frost melts off me.</p></div></li>
+ <li class="level"><img src="assets/content-media/grief-game/burrow.jpg" alt="Burrow" loading="lazy"><div class="level-text"><span class="level-num">03</span> <b class="level-name">Burrow</b><p>I dig my way in, rest in a nest while noises close in, then squeeze through three gaps and leave my old skin behind. It stands for hiding until you are ready to move on.</p></div></li>
+ <li class="level"><img src="assets/content-media/grief-game/corridor.jpg" alt="Corridor" loading="lazy"><div class="level-text"><span class="level-num">04</span> <b class="level-name">Corridor</b><p>I walk a long hall where boxes, frames and a key tell of moving out.</p></div></li>
+ <li class="level"><img src="assets/content-media/grief-game/noise-room.jpg" alt="Noise room" loading="lazy"><div class="level-text"><span class="level-num">05</span> <b class="level-name">Noise room</b><p>Loud shapes swirl around me, and I stop and stay still inside three quiet rings until the room calms down.</p></div></li>
+ <li class="level"><img src="assets/content-media/grief-game/grief-room.jpg" alt="Grief Room" loading="lazy"><div class="level-text"><span class="level-num">06</span> <b class="level-name">Grief Room</b><p>I try to explain, reach for something tall that cracks, and lie down beside four friends while doubt storms around me. It stands for doing right and still having it go wrong.</p></div></li>
+ <li class="level"><img src="assets/content-media/grief-game/walls.jpg" alt="Inside the walls" loading="lazy"><div class="level-text"><span class="level-num">07</span> <b class="level-name">Inside the walls</b><p>I walk on through the walls, and the harsh things from before slide off me.</p></div></li>
+ <li class="level"><img src="assets/content-media/grief-game/ceiling.jpg" alt="Above the ceiling" loading="lazy"><div class="level-text"><span class="level-num">08</span> <b class="level-name">Above the ceiling</b><p>I carry planks, paper and a jar to a rug and build a small lit house. It stands for making something of your own and finding that your own company can be warm.</p></div></li>
+ <li class="level"><img src="assets/content-media/grief-game/house.jpg" alt="The house" loading="lazy"><div class="level-text"><span class="level-num">09</span> <b class="level-name">The house</b><p>I set four memories down in their places, one by one, and leave by the front door. Putting something down is not the same as forgetting it.</p></div></li>
+ <li class="level"><img src="assets/content-media/grief-game/street.jpg" alt="The street" loading="lazy"><div class="level-text"><span class="level-num">10</span> <b class="level-name">The street</b><p>I knock on four doors, and only the last one opens. It stands for feeling behind and still walking toward things that are far off.</p></div></li>
+ <li class="level"><img src="assets/content-media/grief-game/drain.jpg" alt="The drain" loading="lazy"><div class="level-text"><span class="level-num">11</span> <b class="level-name">The drain</b><p>I turn wheels to open three sluices and let small memories float away on the water. It stands for letting feelings move in their own time.</p></div></li>
+ <li class="level level-sea"><div class="level-text"><span class="level-num">12</span> <b class="level-name">The sea</b><p>I listen to words that were never said, rest inside a whale and walk out into the sun over the water. It is still sad, and I keep going.</p><p class="level-note">Its picture is the one at the top of this page.</p></div></li>
+</ol>
+</div>
+<p class="levels-end">You don't finish grief in this game. It ends while you are still walking.</p>
+
+<h2>A room is a stage</h2>
+<p>Every room follows the same shape: you arrive, you struggle, you change. In one room, friends show up as a cat, a bear, a reindeer and a deer, and calm a storm of doubt.</p>
+<details class="more"><summary>How it works: room story and growth</summary>
+<p>The grief room's story is one actor, <code>AGriefRoomPlay</code>. It moves through arrive, harsh words, reaching up, the storm and leaving. Each part also moves on by itself after a while, so you can't get stuck in it. In the storm, if you don't reach a friend, one comes to you:</p>
+<pre><code>constexpr float GriefRoomPlay_FriendComes = 40.f;  // without reaching one, it comes to you</code></pre>
+<p>When you finish a task, the room calls <code>UGriefAdaptSubsystem::Award</code> with an id such as <code>Cold.Cat</code>. That raises a growth value, and the centipede's own settings follow it: it lifts its head, warms and grows. Some struggles also give an ability (Warmth, Resilience, Reach or Shed) that you switch with the number keys.</p>
+</details>
+<details class="more"><summary>How it works: walking on furniture and walls</summary>
+<p><code>FGriefSurface</code> treats the level as a floor plus solid oriented boxes, and does its own ray test against them. No collision setup is needed in the level. Actor tags change the behaviour: <code>GriefClimb</code> adds something, <code>GriefNoClimb</code> leaves it out, and <code>GriefWall</code> is solid but never climbed.</p>
+<p><code>FGriefCrawl</code> keeps the head on a surface, takes it round corners and lets it fall. The head records a trail of points and surface normals. The body, feet and tail are placed on that trail at set distances behind the head.</p>
+</details>
+
+
+<h2>Rooms built from scripts</h2>
+<p>Python scripts build each level and its meshes and materials, so a room can be rebuilt from nothing after a change.</p>
+<details class="more"><summary>How it works: the build pipeline</summary>
+<p><code>grief_all.py</code> starts in the editor, runs the material scripts and then the level scripts, and quits. It logs OK or FAIL for every step, and one failed step doesn't stop the rest.</p>
+<ul>
+ <li><code>grief_kit.py</code> replaces plain basic shapes with worn stone, planks, pots and leaves. The shapes come from <code>grief_kit_geo.py</code>, which is plain Python. They fill the same bounds as the shape they replace, so scale and climbing still work.</li>
+ <li><code>grief_instancing.py</code> gathers repeated decoration into instanced static meshes.</li>
+ <li><code>grief_validate.py</code> loads the generated levels without saving. It checks exits and materials, and searches a floor grid to see that doors and lamps can be reached from the start.</li>
+</ul>
+</details>
+
+
+<h2>An automated playtest</h2>
+<p>A test drives the centipede through the rooms and reports places where it gets stuck.</p>
+<details class="more"><summary>How it works: scripted key presses</summary>
+<p><code>grief_playtest.py</code> starts the game off screen with a text script for each room. A C++ subsystem, <code>UGriefPlaytest</code>, reads the script and presses the keys through the PlayerController. A few lines from the burrow room:</p>
+<pre><code>goto GriefDig1 60 x=-55 within=25
+until gone:GriefDig1+GriefObstacle 15 E</code></pre>
+<p><code>goto</code> finds its own way with A* over a grid on the floor. If the game never answers a step, it is logged as a SOFTLOCK. If the test can't find a way, it teleports and logs a warning, and I have to play that part by hand. Each run writes a result file, a game log and screenshots. Mouse look and window focus are not covered.</p>
+</details>
+
+
+<h2>What I learned from playing it</h2>
+<ul>
+ <li>Too much text got ignored. I cut the instructions and kept one short line per moment.</li>
+ <li>Some levels were unclear. I changed the street to light one goal at a time.</li>
+</ul>
+<details class="more"><summary>How it works: the lines</summary>
+<p>The story lines sit in one table, <code>GriefLinesTable.h</code>. Game code asks for a line by key, for example <code>UGriefLinesSubsystem::Say(GetWorld(), TEXT("burrow.rested"))</code>. One line shows at a time, fades in low on the screen and plays once per visit. The sound is turned down a little while it shows.</p>
+</details>
+<!-- TODO Filip: check both points in a playtest before publishing. -->
