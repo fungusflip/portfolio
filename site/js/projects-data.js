@@ -217,7 +217,7 @@ export const PROJECTS = [
     ],
     "poster": null,
     "video": null,
-    "still": "../assets/content-media/grief-game/sea.jpg",
+    "still": "../assets/content-media/grief-game/grief-room.jpg",
     "url": "",
     "content": "../assets/content/grief-game.html",
     "phone": false
